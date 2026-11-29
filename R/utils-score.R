@@ -107,3 +107,38 @@ summarize_rvar <- function(rv, probs, method) {
   ) |>
     tidyr::unnest("bounds")
 }
+
+check_score_probs <- function(
+  estimates,
+  probs,
+  method,
+  hint,
+  call = rlang::caller_env()
+) {
+  if (S7::S7_inherits(method, optim)) {
+    return(invisible(TRUE))
+  }
+
+  stored <- grep(
+    "%$",
+    colnames(estimates$class_probabilities),
+    value = TRUE
+  )
+  requested <- paste0(probs * 100, "%")
+  if (identical(stored, requested)) {
+    return(invisible(TRUE))
+  }
+
+  cli::cli_warn(
+    c(
+      "!" = paste(
+        "The stored respondent estimates were calculated with different",
+        "{.arg probs} than the ones requested."
+      ),
+      "i" = "Returning the stored results.",
+      "i" = hint
+    ),
+    call = call
+  )
+  invisible(FALSE)
+}

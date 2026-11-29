@@ -331,6 +331,13 @@ add_respondent_estimates <- function(
     if (!rlang::is_empty(x@file) && save) {
       write_measrfit(x, file = x@file)
     }
+  } else {
+    check_score_probs(
+      x@respondent_estimates,
+      probs,
+      method = x@method,
+      hint = "To recalculate, use {.code overwrite = TRUE}."
+    )
   }
 
   x
