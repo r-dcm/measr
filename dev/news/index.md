@@ -28,6 +28,15 @@
   [`bayes_factor()`](https://measr.r-dcm.org/dev/reference/bayes_factor.md)
   ([\#77](https://github.com/r-dcm/measr/issues/77)).
 
+- [`score()`](https://measr.r-dcm.org/dev/reference/score.md) no longer
+  returns stored respondent estimates when `newdata` is provided
+  ([\#97](https://github.com/r-dcm/measr/issues/97)).
+
+- [`score()`](https://measr.r-dcm.org/dev/reference/score.md) and
+  [`add_respondent_estimates()`](https://measr.r-dcm.org/dev/reference/model_evaluation.md)
+  now warn when stored respondent estimates were calculated with
+  different `probs` than the ones requested.
+
   - Log marginal likelihoods and Bayes factors are now available for
     models estimated with `backend = "cmdstanr"`, using
     `method = "mcmc"` or `method = "variational"`.
