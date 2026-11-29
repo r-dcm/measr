@@ -18,6 +18,12 @@
 
 * Updates to `log_mll()` and `bayes_factor()` (#77).
 
+* `score()` no longer returns stored respondent estimates when `newdata` is
+  provided (#97).
+
+* `score()` and `add_respondent_estimates()` now warn when stored respondent
+  estimates were calculated with different `probs` than the ones requested.
+
   * Log marginal likelihoods and Bayes factors are now available for models
     estimated with `backend = "cmdstanr"`, using `method = "mcmc"` or
     `method = "variational"`.

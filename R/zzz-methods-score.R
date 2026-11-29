@@ -89,18 +89,23 @@ S7::method(score, measrdcm) <-
     # check for existing scores ------------------------------------------------
     check_bool(force)
     check_bool(summary)
+    for (i in seq_along(probs)) {
+      check_number_decimal(probs[i], min = 0, max = 1, arg = "probs")
+    }
+
     if (
       !rlang::is_empty(x@respondent_estimates) &&
         is.null(newdata) &&
         !force &&
         summary
     ) {
+      check_score_probs(
+        x@respondent_estimates,
+        probs,
+        method = x@method,
+        hint = "To recalculate, use {.code force = TRUE}."
+      )
       return(x@respondent_estimates)
-    }
-
-    # check arguments ----------------------------------------------------------
-    for (i in seq_along(probs)) {
-      check_number_decimal(probs[i], min = 0, max = 1, arg = "probs")
     }
 
     if (!is.null(newdata)) {

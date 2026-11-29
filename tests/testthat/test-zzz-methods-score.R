@@ -241,3 +241,14 @@ test_that("score new data ignores cached respondent estimates", {
     rep(newdata_10$id, each = num_att)
   )
 })
+
+test_that("stored optim estimates do not check probs", {
+  mod <- add_respondent_estimates(rstn_dina)
+
+  expect_no_warning(preds <- score(mod, probs = c(0.1, 0.9)))
+  expect_identical(preds, mod@respondent_estimates)
+  expect_no_warning(
+    same <- add_respondent_estimates(mod, probs = c(0.1, 0.9))
+  )
+  expect_identical(same, mod)
+})

@@ -971,6 +971,72 @@ test_that("respondent probabilities are correct", {
   )
 })
 
+test_that("stored respondent estimates warn when probs differ", {
+  skip_on_cran()
+
+  mod <- add_respondent_estimates(cmds_mdm_dino, save = FALSE)
+
+  # same probs: no warning, stored results returned
+  expect_no_warning(preds <- score(mod, probs = c(0.025, 0.975)))
+  expect_identical(preds, mod@respondent_estimates)
+  expect_no_warning(
+    same <- add_respondent_estimates(mod, probs = c(0.025, 0.975))
+  )
+  expect_identical(same, mod)
+
+  # different probs: warning, stored results still returned
+  expect_warning(
+    preds <- score(mod, probs = c(0.1, 0.9)),
+    "different `probs`"
+  )
+  expect_identical(preds, mod@respondent_estimates)
+
+  # each function's warning points only to its own fix
+  w <- rlang::catch_cnd(score(mod, probs = c(0.1, 0.9)), classes = "warning")
+  expect_match(conditionMessage(w), "force = TRUE")
+  expect_no_match(conditionMessage(w), "overwrite")
+
+  w <- rlang::catch_cnd(
+    add_respondent_estimates(mod, probs = c(0.1, 0.9)),
+    classes = "warning"
+  )
+  expect_match(conditionMessage(w), "different `probs`")
+  expect_match(conditionMessage(w), "overwrite = TRUE")
+  expect_no_match(conditionMessage(w), "force")
+  expect_identical(
+    suppressWarnings(add_respondent_estimates(mod, probs = c(0.1, 0.9))),
+    mod
+  )
+
+  # recalculating uses the requested probs without a warning
+  expect_no_warning(
+    preds <- score(mod, probs = c(0.1, 0.9), force = TRUE)
+  )
+  expect_equal(
+    colnames(preds$class_probabilities),
+    c("respondent", "class", "probability", "10%", "90%")
+  )
+  expect_no_warning(
+    updated <- add_respondent_estimates(
+      mod,
+      probs = c(0.1, 0.9),
+      overwrite = TRUE,
+      save = FALSE
+    )
+  )
+  expect_equal(updated@respondent_estimates, preds)
+
+  # newdata is always scored, so stored probs are not checked
+  expect_no_warning(
+    score(
+      mod,
+      newdata = dcmdata::mdm_data,
+      identifier = "respondent",
+      probs = c(0.1, 0.9)
+    )
+  )
+})
+
 test_that("Yen's Q3 works", {
   q3_dino <- add_respondent_estimates(cmds_mdm_dino)
   yens_output <- yens_q3(q3_dino)
