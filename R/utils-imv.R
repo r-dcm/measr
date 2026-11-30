@@ -211,9 +211,129 @@ imv_predictions <- function(
       ),
       item_prob = predict_item_pvalues(cond, num_items = num_items)
     )
+  } else if (cv == "kfold") {
+    if (is.null(seed)) {
+      seed <- sample.int(.Machine$integer.max, 1)
+    }
+    fold <- imv_folds(model@data$clean_data, k = folds, seed = seed)
+    preds <- imv_kfold_predictions(
+      model,
+      fold,
+      ndraws = ndraws,
+      seed = seed,
+      ...
+    )
   }
 
+  attr(preds, "settings") <- list(
+    cv = if (is.null(newdata)) cv else "newdata",
+    folds = if (is.null(newdata) && cv == "kfold") folds else NULL,
+    seed = if (is.null(newdata) && cv == "kfold") seed else NULL
+  )
   preds
+}
+
+# Refit the model to the training data for each fold, and predict the held out
+# responses.
+imv_kfold_predictions <- function(model, fold, ndraws, seed, ...) {
+  clean_data <- model@data$clean_data
+  num_items <- nrow(model@model_spec@qmatrix)
+  resp_identifier <- model@data$respondent_identifier
+  all_folds <- sort(unique(stats::na.omit(fold)))
+
+  fold_preds <- vector(mode = "list", length = length(all_folds))
+  cli::cli_progress_bar(
+    "Refitting model for k-fold cross-validation",
+    total = length(all_folds)
+  )
+  for (i in seq_along(all_folds)) {
+    f <- all_folds[i]
+    train_rows <- is.na(fold) | fold != f
+    test_rows <- which(!train_rows)
+    train_data <- clean_data[train_rows, ]
+    test_data <- clean_data[test_rows, ]
+
+    fold_fit <- imv_refit(model, train_data, resp_identifier, seed = seed, ...)
+
+    # respondent indices are taken from the refitted model's data
+    cond <- imv_response_list(fold_fit@data$clean_data, fold_fit)
+    target <- imv_response_list(test_data, fold_fit)
+    target$resp <- match(
+      as.character(test_data$resp_id),
+      levels(fold_fit@data$clean_data$resp_id)
+    )
+
+    fold_preds[[i]] <- tibble::tibble(
+      .row = test_rows,
+      fold = as.integer(f),
+      prob = imv_draw_predictions(
+        fold_fit,
+        ndraws = ndraws,
+        cond = cond,
+        target = target,
+        num_resp = nlevels(fold_fit@data$clean_data$resp_id)
+      ),
+      item_prob = predict_item_pvalues(
+        imv_response_list(train_data, model),
+        target = imv_response_list(test_data, model),
+        num_items = num_items
+      )
+    )
+    cli::cli_progress_update()
+  }
+  cli::cli_progress_done()
+
+  fold_preds <- dplyr::bind_rows(fold_preds) |>
+    dplyr::arrange(.data$.row)
+
+  tibble::tibble(
+    clean_data[fold_preds$.row, ],
+    fold_preds[, c("fold", "prob", "item_prob")]
+  )
+}
+
+# Estimate a model with the same specification, method, and backend as `model`
+# using only the responses in `train_data`.
+imv_refit <- function(model, train_data, resp_identifier, ...) {
+  item_names <- names(model@data$item_names)
+  wide_data <- train_data |>
+    dplyr::mutate(
+      resp_id = as.character(.data$resp_id),
+      item_id = factor(as.character(.data$item_id), levels = item_names)
+    ) |>
+    tidyr::pivot_wider(
+      names_from = "item_id",
+      values_from = "score",
+      names_expand = TRUE
+    ) |>
+    dplyr::select("resp_id", dplyr::all_of(item_names)) |>
+    dplyr::rename(!!resp_identifier := "resp_id")
+
+  # refits are never saved to or loaded from a file
+  stan_args <- rlang::list2(...)
+  stan_args$file <- NULL
+  stan_args$file_refit <- NULL
+
+  out <- utils::capture.output( # nolint
+    fit <- suppressMessages(
+      do.call(
+        dcm_estimate,
+        c(
+          list(
+            dcm_spec = model@model_spec,
+            data = wide_data,
+            missing = NA,
+            identifier = resp_identifier,
+            method = S7::S7_class(model@method)@name,
+            backend = S7::S7_class(model@backend)@name
+          ),
+          stan_args
+        )
+      )
+    )
+  )
+
+  fit
 }
 
 imv_draw_predictions <- function(model, ndraws, ...) {

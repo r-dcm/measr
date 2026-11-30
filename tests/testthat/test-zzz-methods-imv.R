@@ -181,3 +181,55 @@ test_that("folds are repaired for sparse respondents and items", {
     seq_len(nrow(sparse)) == keep_item[1], ]
   expect_snapshot(error = TRUE, imv_folds(too_sparse, k = 3, seed = 1))
 })
+
+test_that("k-fold predictions refit the model to each fold", {
+  refit_data <- list()
+  real_estimate <- dcm_estimate
+  local_mocked_bindings(
+    dcm_estimate = function(dcm_spec, data, ...) {
+      refit_data[[length(refit_data) + 1]] <<- data
+      real_estimate(dcm_spec, data, ...)
+    }
+  )
+
+  preds <- imv_predictions(
+    rstn_dina,
+    cv = "kfold",
+    folds = 2,
+    seed = 1,
+    precompiled = stanmodels$test_dina,
+    file = "should-not-be-used"
+  )
+
+  # one refit per fold, with every respondent and item in each training set
+  expect_length(refit_data, 2)
+  for (d in refit_data) {
+    expect_equal(nrow(d), 750)
+    expect_named(d, c("resp_id", paste0("item_", 1:20)))
+    expect_true(all(colSums(!is.na(d[, -1])) > 0))
+    expect_true(all(rowSums(!is.na(d[, -1])) > 0))
+    expect_equal(sum(!is.na(d[, -1])), 15000 / 2)
+  }
+  expect_false(file.exists("should-not-be-used.rds"))
+
+  clean <- rstn_dina@data$clean_data
+  expect_equal(nrow(preds), nrow(clean))
+  expect_equal(preds[, 1:3], clean, ignore_attr = TRUE)
+  expect_identical(preds$fold, imv_folds(clean, k = 2, seed = 1))
+  expect_true(all(preds$prob > 0 & preds$prob < 1))
+  expect_equal(
+    attr(preds, "settings"),
+    list(cv = "kfold", folds = 2, seed = 1)
+  )
+
+  # item baseline is from the training folds
+  for (n in c(1, 2, 999)) {
+    train <- clean$item_id == clean$item_id[n] & preds$fold != preds$fold[n]
+    expect_equal(preds$item_prob[n], mean(clean$score[train]))
+  }
+
+  # out-of-sample predictions are close to, but not the same as, in-sample
+  loro <- imv_predictions(rstn_dina, cv = "loro")
+  expect_gt(cor(preds$prob, loro$prob), 0.7)
+  expect_false(isTRUE(all.equal(preds$prob, loro$prob)))
+})
