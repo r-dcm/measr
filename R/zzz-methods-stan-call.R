@@ -153,6 +153,19 @@ S7::method(stan_call, list(cmdstanr, stanmethod)) <-
     list(call_function = fit_func, args = args)
   }
 
+# stanli cannot run generated quantities for an existing set of draws, so the
+# precompiled rstan models are used instead.
+S7::method(stan_call, list(stanli, gqs)) <-
+  function(backend, method, code, args, ..., precompiled = NULL) {
+    stan_call(
+      backend = rstan(),
+      method = method,
+      code = code,
+      args = args,
+      precompiled = precompiled
+    )
+  }
+
 S7::method(stan_call, list(stanli, stanmethod)) <-
   function(backend, method, code, args, ...) {
     # Arguments for building the model (including `data`) go to

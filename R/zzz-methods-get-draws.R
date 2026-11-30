@@ -71,6 +71,12 @@ S7::method(extract_stan_draws, list(rstan, gqs)) <-
     posterior::as_draws_array(as.array(model, pars = vars))
   }
 
+# generated quantities for stanli models are run with rstan
+S7::method(extract_stan_draws, list(stanli, gqs)) <-
+  function(backend, method, model, vars) {
+    extract_stan_draws(rstan(), method, model = model, vars = vars)
+  }
+
 S7::method(extract_stan_draws, list(cmdstanr, gqs)) <-
   function(backend, method, model, vars) {
     model$draws(variables = vars, format = "draws_array")

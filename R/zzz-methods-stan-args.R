@@ -104,6 +104,12 @@ S7::method(default_stan_args, list(rstan, gqs)) <-
     list(draws = posterior::as_draws_matrix(draws))
   }
 
+# generated quantities for stanli models are run with rstan
+S7::method(default_stan_args, list(stanli, gqs)) <-
+  function(backend, method, ..., draws = NULL) {
+    default_stan_args(rstan(), method, draws = draws)
+  }
+
 S7::method(default_stan_args, list(cmdstanr, gqs)) <-
   function(backend, method, ..., draws = NULL) {
     list(fitted_params = draws)
