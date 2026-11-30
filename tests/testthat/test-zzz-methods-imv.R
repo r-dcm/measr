@@ -36,3 +36,82 @@ test_that("imv is zero for identical predictions and not symmetric", {
     -imv_value(y, p1, p0)
   )))
 })
+
+# predictions ------------------------------------------------------------------
+test_that("leave-one-response-out predictions match brute force scoring", {
+  preds <- imv_predictions(rstn_dina, cv = "loro")
+  expect_equal(nrow(preds), nrow(rstn_dina@data$clean_data))
+  expect_named(
+    preds,
+    c("resp_id", "item_id", "score", "fold", "prob", "item_prob")
+  )
+  expect_true(all(preds$prob > 0 & preds$prob < 1))
+
+  pi_mat <- get_draws(rstn_dina, vars = "pi") |>
+    posterior::as_draws_rvars() |>
+    _$pi |>
+    posterior::E()
+
+  check_rows <- c(1, 25, 333, 4999, 15000)
+  for (n in check_rows) {
+    resp <- as.character(preds$resp_id[n])
+    item <- as.character(preds$item_id[n])
+    resp_data <- dina_data[dina_data$resp_id == as.integer(resp), ]
+    resp_data[[item]] <- NA_integer_
+
+    class_probs <- score(
+      rstn_dina,
+      newdata = resp_data,
+      identifier = "resp_id",
+      summary = FALSE
+    )$class_probabilities
+    class_probs <- unlist(class_probs[1, -1])
+
+    expect_equal(
+      preds$prob[n],
+      sum(class_probs * pi_mat[rstn_dina@data$item_names[[item]], ]),
+      tolerance = 1e-6
+    )
+  }
+})
+
+test_that("leave-one-response-out item p-values exclude the response", {
+  preds <- imv_predictions(rstn_dina, cv = "loro")
+  clean <- rstn_dina@data$clean_data
+
+  for (n in c(1, 2, 700, 12345)) {
+    same_item <- clean$item_id == clean$item_id[n]
+    same_item[n] <- FALSE
+    expect_equal(preds$item_prob[n], mean(clean$score[same_item]))
+  }
+})
+
+test_that("predictions work for new respondents", {
+  holdout <- dina_data[1:50, ]
+  holdout$item_3[1:10] <- NA
+
+  preds <- imv_predictions(
+    rstn_dina,
+    newdata = holdout,
+    identifier = "resp_id"
+  )
+  expect_equal(nrow(preds), (50 * 20) - 10)
+  expect_true(all(preds$prob > 0 & preds$prob < 1))
+
+  # baseline is the p-value from the estimation data
+  item_pvals <- tapply(
+    rstn_dina@data$clean_data$score,
+    rstn_dina@data$clean_data$item_id,
+    mean
+  )
+  expect_equal(
+    preds$item_prob,
+    as.vector(item_pvals[as.character(preds$item_id)])
+  )
+
+  # predictions for respondents in the estimation data match loro predictions
+  loro <- imv_predictions(rstn_dina, cv = "loro")
+  first <- dina_data[1:5, ]
+  preds <- imv_predictions(rstn_dina, newdata = first, identifier = "resp_id")
+  expect_equal(preds$prob, loro$prob[seq_len(nrow(preds))])
+})
