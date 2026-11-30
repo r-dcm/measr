@@ -38,6 +38,14 @@ S7::method(stan_model, cmdstanr) <- function(backend, code, ...) {
   compiled_model
 }
 
+# stanli binds the data when the model is built, so `model_args` must include
+# `data`, as well as any other arguments for `stanli::stanli_model()`.
+S7::method(stan_model, stanli) <- function(backend, code, ..., model_args) {
+  eval_silent(
+    do.call(stanli::stanli_model, c(list(code = code), model_args))
+  )
+}
+
 
 # identify stan estimation function --------------------------------------------
 stan_function <- S7::new_generic("stan_function", c("backend", "method"))
@@ -80,6 +88,37 @@ S7::method(stan_function, list(cmdstanr, gqs)) <-
     compiled_model$generate_quantities
   }
 
+S7::method(stan_function, list(stanli, mcmc)) <-
+  function(backend, method, ..., compiled_model = NULL) {
+    stanli_runner(stanli::sample_model, compiled_model)
+  }
+S7::method(stan_function, list(stanli, optim)) <-
+  function(backend, method, ..., compiled_model = NULL) {
+    stanli_runner(stanli::optimize_model, compiled_model)
+  }
+S7::method(stan_function, list(stanli, variational)) <-
+  function(backend, method, ..., compiled_model = NULL) {
+    stanli_runner(stanli::variational_model, compiled_model)
+  }
+S7::method(stan_function, list(stanli, pathfinder)) <-
+  function(backend, method, ..., compiled_model = NULL) {
+    stanli_runner(stanli::pathfinder_model, compiled_model)
+  }
+
+# Run a stanli algorithm on a compiled model. The live model is an external
+# pointer that cannot be saved with `saveRDS()`, and nothing in measr needs it
+# after estimation, so it is dropped. That way a fitted model behaves the same
+# whether or not it has been saved and reloaded.
+stanli_runner <- function(fn, compiled_model) {
+  force(fn)
+  force(compiled_model)
+  function(...) {
+    fit <- fn(compiled_model, ...)
+    fit$model <- NULL
+    fit
+  }
+}
+
 
 # final stan calls -------------------------------------------------------------
 stan_call <- S7::new_generic(
@@ -112,4 +151,30 @@ S7::method(stan_call, list(cmdstanr, stanmethod)) <-
     )
 
     list(call_function = fit_func, args = args)
+  }
+
+S7::method(stan_call, list(stanli, stanmethod)) <-
+  function(backend, method, code, args, ...) {
+    # Arguments for building the model (including `data`) go to
+    # `stanli::stanli_model()`. The rest go to the estimation function. The
+    # seed is used for both.
+    model_arg_names <- setdiff(
+      names(formals(stanli::stanli_model)),
+      c("file", "code", "mir")
+    )
+    model_args <- args[intersect(names(args), model_arg_names)]
+    run_args <- args[setdiff(names(args), setdiff(model_arg_names, "seed"))]
+
+    compiled_model <- stan_model(
+      backend = backend,
+      code = code,
+      model_args = model_args
+    )
+    fit_func <- stan_function(
+      backend = backend,
+      method = method,
+      compiled_model = compiled_model
+    )
+
+    list(call_function = fit_func, args = run_args)
   }
