@@ -25,6 +25,18 @@
 * Tests and documentation are updated for loo 2.10.0, where `loo_compare()`
   returns a data frame with a `model` column instead of row names.
 
+* `aic()` and `bic()` now use the log-likelihood at the posterior mode,
+  calculated from the generated quantities `log_lik`, for models estimated
+  with `method = "optim"`. Previously, the `rstan` and `cmdstanr` backends
+  used the optimizer's objective value, which is the log posterior and
+  includes the priors. AIC and BIC values for these models will therefore
+  differ from those calculated with earlier versions of measr.
+
+* The number of parameters used to penalize `aic()` and `bic()` no longer
+  counts `lp__` for models estimated with `backend = "cmdstanr"` and
+  `method = "optim"`. AIC and BIC from the `rstan` and `cmdstanr` backends now
+  agree.
+
 * Updates to `log_mll()` and `bayes_factor()` (#77).
 
 * `score()` no longer returns stored respondent estimates when `newdata` is
