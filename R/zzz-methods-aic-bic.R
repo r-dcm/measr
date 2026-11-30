@@ -75,18 +75,7 @@ S7::method(aic, measrdcm) <- function(x, force = FALSE) {
 
   log_lik <- loglik(model = x)
 
-  num_params <- get_draws(x) |>
-    posterior::subset_draws(variable = c("log_Vc", "pi"), exclude = TRUE) |>
-    posterior::as_draws_df() |>
-    tibble::as_tibble() |>
-    dplyr::select(-c(".chain", ".iteration", ".draw")) |>
-    tidyr::pivot_longer(
-      cols = dplyr::everything(),
-      names_to = "param",
-      values_to = "value"
-    ) |>
-    nrow() -
-    1
+  num_params <- count_free_params(x)
 
   (-2 * log_lik) + (2 * num_params)
 }
@@ -107,20 +96,20 @@ S7::method(bic, measrdcm) <- function(x, force = FALSE) {
 
   log_lik <- loglik(model = x)
 
-  num_params <- get_draws(x) |>
-    posterior::subset_draws(variable = c("log_Vc", "pi"), exclude = TRUE) |>
-    posterior::as_draws_df() |>
-    tibble::as_tibble() |>
-    dplyr::select(-c(".chain", ".iteration", ".draw")) |>
-    tidyr::pivot_longer(
-      cols = dplyr::everything(),
-      names_to = "param",
-      values_to = "value"
-    ) |>
-    nrow() -
-    1
+  num_params <- count_free_params(x)
 
   n <- length(x@data$respondent_names)
 
   (-2 * log_lik) + (log(n) * num_params)
+}
+
+# utilities --------------------------------------------------------------------
+# Count the free parameters of an optimized model. Transformed parameters that
+# are not freely estimated (`log_Vc`, `pi`) and the log density (`lp__`, which
+# is returned by cmdstanr but not rstan) are excluded. One is subtracted for the
+# sum-to-one constraint on the structural parameters (`Vc`).
+count_free_params <- function(model) {
+  vars <- posterior::variables(get_draws(model))
+  base_vars <- sub("\\[.*$", "", vars)
+  sum(!base_vars %in% c("log_Vc", "pi", "lp__")) - 1
 }

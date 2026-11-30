@@ -1,8 +1,8 @@
 test_that("aic and bic work", {
   num_params <- 55
   n <- 750
-  dina_log_lik <- -8642.807
-  dino_log_lik <- -8361.498
+  dina_log_lik <- -8167.130
+  dino_log_lik <- -7884.196
 
   expect_equal(
     (-2 * dina_log_lik) + (2 * num_params),
@@ -25,10 +25,49 @@ test_that("aic and bic work", {
     tolerance = 0.01
   )
 
-  expect_equal(aic(rstn_dina), 17395.61, tolerance = 0.01)
-  expect_equal(bic(rstn_dina), 17649.72, tolerance = 0.01)
-  expect_equal(aic(rstn_dino), 16833.00, tolerance = 0.01)
-  expect_equal(bic(rstn_dino), 17087.10, tolerance = 0.01)
+  expect_equal(aic(rstn_dina), 16444.26, tolerance = 0.01)
+  expect_equal(bic(rstn_dina), 16698.36, tolerance = 0.01)
+  expect_equal(aic(rstn_dino), 15878.39, tolerance = 0.01)
+  expect_equal(bic(rstn_dino), 16132.50, tolerance = 0.01)
+})
+
+test_that("aic and bic use the log-likelihood, not the log posterior", {
+  num_params <- 55
+  n <- 750
+  dina_log_lik <- sum(loglik_array(rstn_dina))
+
+  expect_equal(aic(rstn_dina), (-2 * dina_log_lik) + (2 * num_params))
+  expect_equal(bic(rstn_dina), (-2 * dina_log_lik) + (log(n) * num_params))
+
+  # the optimizer's objective is the log posterior, which includes the priors
+  expect_false(isTRUE(all.equal(dina_log_lik, rstn_dina@model$value)))
+})
+
+test_that("aic and bic work with cmdstanr", {
+  skip_if_not(identical(Sys.getenv("NOT_CRAN"), "true"), "No cmdstanr on CRAN")
+  skip_if_not_installed("cmdstanr")
+
+  out <- capture.output(
+    suppressMessages(
+      cmds_dina <- dcm_estimate(
+        dina_spec,
+        data = dina_data,
+        identifier = "resp_id",
+        method = "optim",
+        backend = "cmdstanr",
+        seed = 63277
+      )
+    )
+  )
+
+  num_params <- 55
+  n <- 750
+  dina_log_lik <- sum(loglik_array(cmds_dina))
+
+  expect_equal(aic(cmds_dina), (-2 * dina_log_lik) + (2 * num_params))
+  expect_equal(bic(cmds_dina), (-2 * dina_log_lik) + (log(n) * num_params))
+  expect_equal(aic(cmds_dina), aic(rstn_dina), tolerance = 0.01)
+  expect_equal(bic(cmds_dina), bic(rstn_dina), tolerance = 0.01)
 })
 
 test_that("store aic and bic", {
@@ -70,6 +109,6 @@ test_that("store aic and bic", {
   expect_identical(aic(rstn_dino), dino_bic@criteria$aic)
   expect_identical(aic(dino_bic), dino_bic@criteria$aic)
 
-  expect_equal(measr_extract(dino_bic, "aic"), 16833.00, tolerance = .0001)
-  expect_equal(measr_extract(dino_bic, "bic"), 17087.10, tolerance = .0001)
+  expect_equal(measr_extract(dino_bic, "aic"), 15878.39, tolerance = .0001)
+  expect_equal(measr_extract(dino_bic, "bic"), 16132.50, tolerance = .0001)
 })
