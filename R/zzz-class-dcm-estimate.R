@@ -114,7 +114,9 @@ dcm_estimate <- function(
     backend,
     values = c("rstan", "cmdstanr", "stanli")
   )
-  if (backend == "stanli") check_stanli()
+  if (backend == "stanli") {
+    check_stanli()
+  }
   if (method == "pathfinder" && backend == "rstan") {
     rdcmchecks::abort_bad_argument(
       arg = "backend",

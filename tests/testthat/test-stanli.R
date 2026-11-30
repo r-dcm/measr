@@ -200,13 +200,32 @@ test_that("every extract works on a fully evaluated model", {
     add_reliability()
 
   all_extracts <- c(
-    "prior", "classes", "item_param", "strc_param", "attribute_base_rate",
-    "pi_matrix", "exp_pvalues", "class_prob", "attribute_prob",
-    "profile_classification", "attribute_classification", "m2", "rmsea",
-    "srmsr", "ppmc_raw_score", "ppmc_conditional_prob",
-    "ppmc_conditional_prob_flags", "ppmc_odds_ratio", "ppmc_odds_ratio_flags",
-    "ppmc_pvalue", "ppmc_pvalue_flags", "loo", "waic", "pattern_reliability",
-    "classification_reliability", "probability_reliability"
+    "prior",
+    "classes",
+    "item_param",
+    "strc_param",
+    "attribute_base_rate",
+    "pi_matrix",
+    "exp_pvalues",
+    "class_prob",
+    "attribute_prob",
+    "profile_classification",
+    "attribute_classification",
+    "m2",
+    "rmsea",
+    "srmsr",
+    "ppmc_raw_score",
+    "ppmc_conditional_prob",
+    "ppmc_conditional_prob_flags",
+    "ppmc_odds_ratio",
+    "ppmc_odds_ratio_flags",
+    "ppmc_pvalue",
+    "ppmc_pvalue_flags",
+    "loo",
+    "waic",
+    "pattern_reliability",
+    "classification_reliability",
+    "probability_reliability"
   )
   for (what in all_extracts) {
     expect_no_error(measr_extract(full_model, what), message = what)
