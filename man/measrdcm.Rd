@@ -36,7 +36,9 @@ measrdcm(
 \item{model}{The fitted Stan model. This will object of class
 \link[rstan:stanfit-class]{rstan::stanfit} if \code{backend = "rstan"} and
 \code{\link[cmdstanr:CmdStanMCMC]{CmdStanMCMC}} if \code{backend = "cmdstanr"} was
-specified when fitting the model.}
+specified when fitting the model. If \code{backend = "stanli"}, it is a
+\code{stanli_fit} object (or a list for \code{method = "optim"}) with the live
+model pointer removed.}
 
 \item{respondent_estimates}{An empty list for adding estimated person
 parameters after fitting the model.}
@@ -53,8 +55,8 @@ fitting the model.}
 \item{file}{Optional name of a file which the model objects was saved to
 or loaded from.}
 
-\item{version}{The versions of measr, \emph{Stan}, and rstan or cmdstanr that were
-used to fit the model.}
+\item{version}{The versions of measr, \emph{Stan}, and rstan, cmdstanr, or stanli
+that were used to fit the model.}
 }
 \value{
 A \code{measrdcm} S7 object.

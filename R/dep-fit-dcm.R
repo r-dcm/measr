@@ -44,11 +44,12 @@
 #' @param prior A [prior][dcmstan::prior()] object. If `NULL`, default priors
 #'   are used, as specified by [dcmstan::default_dcm_priors()].
 #' @param backend Character string naming the package to use as the backend for
-#'   fitting the Stan model. Options are `"rstan"` (the default) or
-#'   `"cmdstanr"`. Can be set globally for the current `R` session via the
-#'   "measr.backend" option (see [options()]). Details on the rstan and
-#'   cmdstanr packages are available at \url{https://mc-stan.org/rstan/} and
-#'   \url{https://mc-stan.org/cmdstanr/}, respectively.
+#'   fitting the Stan model. Options are `"rstan"` (the default),
+#'   `"cmdstanr"`, or `"stanli"`. Can be set globally for the current `R`
+#'   session via the "measr.backend" option (see [options()]). Details on the
+#'   rstan, cmdstanr, and stanli packages are available at
+#'   \url{https://mc-stan.org/rstan/}, \url{https://mc-stan.org/cmdstanr/},
+#'   and \url{https://github.com/seantalts/stanli}, respectively.
 #' @param file Either `NULL` (the default) or a character string. If a character
 #'   string, the fitted model object is saved as an `.rds` object using
 #'   [saveRDS()] using the supplied character string. The `.rds` extension
@@ -74,6 +75,8 @@
 #'     methods of the
 #'     [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
 #'     class.
+#'   * For `backend = "stanli"`, arguments are passed to
+#'     `stanli::sample_model()` or `stanli::optimize_model()`.
 #'
 #' @concept Bayesian
 #' @concept Stan

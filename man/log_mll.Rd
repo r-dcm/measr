@@ -22,14 +22,15 @@ The estimate of the log marginal likelihood.
 \description{
 Calculate the log marginal likelihood with bridge sampling (Meng & Wong,
 1996). This is a wrapper around \code{\link[bridgesampling:bridge_sampler]{bridgesampling::bridge_sampler()}}.
-Log marginal likelihoods are available for models estimated with either
-backend (i.e., \code{{rstan}} or \code{{cmdstanr}}) using \code{method = "mcmc"} or
+Log marginal likelihoods are available for models estimated with any
+backend (i.e., \code{{rstan}}, \code{{cmdstanr}}, or \code{{stanli}}) using
+\code{method = "mcmc"} or
 \code{method = "variational"}.
 }
 \details{
 The bridge sampler evaluates the log density of the model using \code{{rstan}}. If
 a compiled \code{{rstan}} model is not available (i.e., the model was estimated
-with \code{backend = "cmdstanr"}), the model is compiled when \code{log_mll()} is
+with \code{backend = "cmdstanr"} or \code{backend = "stanli"}), the model is compiled when \code{log_mll()} is
 called. A model estimated with \code{{rstan}} in a previous \emph{R} session is
 restored from the saved model object.
 

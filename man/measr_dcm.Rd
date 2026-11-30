@@ -70,11 +70,12 @@ or \code{"optim"}, which uses Stan's optimizer.}
 are used, as specified by \code{\link[dcmstan:default_dcm_priors]{dcmstan::default_dcm_priors()}}.}
 
 \item{backend}{Character string naming the package to use as the backend for
-fitting the Stan model. Options are \code{"rstan"} (the default) or
-\code{"cmdstanr"}. Can be set globally for the current \code{R} session via the
-"measr.backend" option (see \code{\link[=options]{options()}}). Details on the rstan and
-cmdstanr packages are available at \url{https://mc-stan.org/rstan/} and
-\url{https://mc-stan.org/cmdstanr/}, respectively.}
+fitting the Stan model. Options are \code{"rstan"} (the default),
+\code{"cmdstanr"}, or \code{"stanli"}. Can be set globally for the current \code{R}
+session via the "measr.backend" option (see \code{\link[=options]{options()}}). Details on the
+rstan, cmdstanr, and stanli packages are available at
+\url{https://mc-stan.org/rstan/}, \url{https://mc-stan.org/cmdstanr/},
+and \url{https://github.com/seantalts/stanli}, respectively.}
 
 \item{file}{Either \code{NULL} (the default) or a character string. If a character
 string, the fitted model object is saved as an \code{.rds} object using
@@ -106,6 +107,8 @@ or
 methods of the
 \href{https://mc-stan.org/cmdstanr/reference/CmdStanModel.html}{CmdStanModel}
 class.
+\item For \code{backend = "stanli"}, arguments are passed to
+\code{stanli::sample_model()} or \code{stanli::optimize_model()}.
 }}
 }
 \value{

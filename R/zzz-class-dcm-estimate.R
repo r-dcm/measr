@@ -17,13 +17,17 @@
 #'   Stan's variational algorithm; `"mcmc"`, which uses Stan's sampling method;
 #'   `"optim"`, which uses Stan's optimizer; or `"pathfinder"` which uses Stan's
 #'   pathfinder variational inference algorithm (only available if
-#'   `backend = "cmdstanr"`).
+#'   `backend = "cmdstanr"` or `backend = "stanli"`).
 #' @param backend Character string naming the package to use as the backend for
-#'   fitting the Stan model. Options are `"rstan"` (the default) or
-#'   `"cmdstanr"`. Can be set globally for the current `R` session via the
-#'   "measr.backend" option (see [options()]). Details on the rstan and
-#'   cmdstanr packages are available at \url{https://mc-stan.org/rstan/} and
-#'   \url{https://mc-stan.org/cmdstanr/}, respectively.
+#'   fitting the Stan model. Options are `"rstan"` (the default),
+#'   `"cmdstanr"`, or `"stanli"`. Can be set globally for the current `R`
+#'   session via the "measr.backend" option (see [options()]). Details on the
+#'   rstan, cmdstanr, and stanli packages are available at
+#'   \url{https://mc-stan.org/rstan/}, \url{https://mc-stan.org/cmdstanr/},
+#'   and \url{https://github.com/seantalts/stanli}, respectively. Note that
+#'   with `backend = "stanli"` and `method = "optim"`, the estimated mode
+#'   includes the Jacobian adjustment, so estimates can differ from those
+#'   found with rstan or cmdstanr.
 #' @param file Either `NULL` (the default) or a character string. If a character
 #'   string, the fitted model object is saved as an `.rds` object using
 #'   [saveRDS()] using the supplied character string. The `.rds` extension
@@ -47,6 +51,12 @@
 #'     [`$sample()`][cmdstanr::sample()] or
 #'     [`$optimize()`][cmdstanr::optimize()] methods of the
 #'     [CmdStanModel][cmdstanr::CmdStanModel] class.
+#'   * For `backend = "stanli"`, arguments are passed to
+#'     `stanli::sample_model()`, `stanli::optimize_model()`,
+#'     `stanli::variational_model()`, or `stanli::pathfinder_model()`.
+#'     Arguments for building the model (e.g., `threads_per_chain`) are passed
+#'     to `stanli::stanli_model()`. Arguments use stanli's names (e.g.,
+#'     `warmup`, `samples`, and `delta` for MCMC).
 #'
 #' @concept Bayesian
 #' @concept DCM
@@ -100,7 +110,11 @@ dcm_estimate <- function(
     method,
     values = c("variational", "mcmc", "optim", "pathfinder")
   )
-  backend <- rlang::arg_match(backend, values = c("rstan", "cmdstanr"))
+  backend <- rlang::arg_match(
+    backend,
+    values = c("rstan", "cmdstanr", "stanli")
+  )
+  if (backend == "stanli") check_stanli()
   if (method == "pathfinder" && backend == "rstan") {
     rdcmchecks::abort_bad_argument(
       arg = "backend",
@@ -227,7 +241,9 @@ dcm_estimate <- function(
 #' @param model The fitted Stan model. This will object of class
 #'   [rstan::stanfit-class] if `backend = "rstan"` and
 #'   [`CmdStanMCMC`][cmdstanr::CmdStanMCMC] if `backend = "cmdstanr"` was
-#'   specified when fitting the model.
+#'   specified when fitting the model. If `backend = "stanli"`, it is a
+#'   `stanli_fit` object (or a list for `method = "optim"`) with the live
+#'   model pointer removed.
 #' @param respondent_estimates An empty list for adding estimated person
 #'   parameters after fitting the model.
 #' @param fit An empty list for adding model fit information after fitting the
@@ -238,8 +254,8 @@ dcm_estimate <- function(
 #'   fitting the model.
 #' @param file Optional name of a file which the model objects was saved to
 #'   or loaded from.
-#' @param version The versions of measr, *Stan*, and rstan or cmdstanr that were
-#'   used to fit the model.
+#' @param version The versions of measr, *Stan*, and rstan, cmdstanr, or stanli
+#'   that were used to fit the model.
 #'
 #' @concept Stan
 #'
@@ -384,6 +400,24 @@ measrfit <- S7::new_class(
         "{.help [{.fun $sample}](cmdstanr::CmdStanMCMC)} method"
       ))
     } else if (
+      (inherits(self@backend, "measr::stanli") &&
+        inherits(self@method, "measr::optim")) &&
+        !is.list(self@model)
+    ) {
+      cli::cli_fmt(cli::cli_text(
+        "@model must be a list returned by ",
+        "{.code stanli::optimize_model()}"
+      ))
+    } else if (
+      (inherits(self@backend, "measr::stanli") &&
+        !inherits(self@method, "measr::optim")) &&
+        !inherits(self@model, "stanli_fit")
+    ) {
+      cli::cli_fmt(cli::cli_text(
+        "@model must be a {.cls stanli_fit} object returned by ",
+        "{.pkg stanli}"
+      ))
+    } else if (
       inherits(self@backend, "measr::rstan") &&
         inherits(self@method, "measr::pathfinder")
     ) {
@@ -415,7 +449,9 @@ measrfit <- S7::new_class(
 #' @param model The fitted Stan model. This will object of class
 #'   [rstan::stanfit-class] if `backend = "rstan"` and
 #'   [`CmdStanMCMC`][cmdstanr::CmdStanMCMC] if `backend = "cmdstanr"` was
-#'   specified when fitting the model.
+#'   specified when fitting the model. If `backend = "stanli"`, it is a
+#'   `stanli_fit` object (or a list for `method = "optim"`) with the live
+#'   model pointer removed.
 #' @param respondent_estimates An empty list for adding estimated person
 #'   parameters after fitting the model.
 #' @param fit An empty list for adding model fit information after fitting the
@@ -426,8 +462,8 @@ measrfit <- S7::new_class(
 #'   fitting the model.
 #' @param file Optional name of a file which the model objects was saved to
 #'   or loaded from.
-#' @param version The versions of measr, *Stan*, and rstan or cmdstanr that were
-#'   used to fit the model.
+#' @param version The versions of measr, *Stan*, and rstan, cmdstanr, or stanli
+#'   that were used to fit the model.
 #'
 #' @concept Stan
 #'
