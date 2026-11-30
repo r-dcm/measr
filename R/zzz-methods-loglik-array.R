@@ -82,6 +82,9 @@ S7::method(calc_loglik, list(cmdstanr, optim)) <-
     model@model$lp()
   }
 
+# There is no `calc_loglik()` method for stanli optim models. The `lp` returned
+# by `stanli::optimize_model()` includes the Jacobian adjustment, so the
+# log-likelihood is calculated from the generated quantities instead.
 S7::method(calc_loglik, list(stanbackend, stanmethod)) <-
   function(backend, method, model) {
     log_lik <- loglik_array(model)

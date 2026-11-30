@@ -87,6 +87,26 @@ S7::method(extract_stan_draws, list(cmdstanr, stanmethod)) <-
     model@model$draws(variables = vars, format = "draws_array")
   }
 
+S7::method(extract_stan_draws, list(stanli, optim)) <-
+  function(backend, method, model, vars) {
+    posterior::as_draws_array(t(as.matrix(model@model$values))) |>
+      posterior::subset_draws(variable = vars)
+  }
+
+# stanli keeps `lp__` (and `lp_approx__` for approximate methods) with the
+# sampler diagnostics. These are added to the parameters to match the draws
+# returned by cmdstanr.
+S7::method(extract_stan_draws, list(stanli, stanmethod)) <-
+  function(backend, method, model, vars) {
+    params <- posterior::variables(stanli::as_draws_array(model@model))
+    all_draws <- stanli::as_draws_array(model@model, include_sampler = TRUE)
+    lp <- intersect(c("lp__", "lp_approx__"), posterior::variables(all_draws))
+
+    all_draws |>
+      posterior::subset_draws(variable = c(lp, params)) |>
+      posterior::subset_draws(variable = vars)
+  }
+
 
 # utilities --------------------------------------------------------------------
 constrain_01 <- function(x) {
