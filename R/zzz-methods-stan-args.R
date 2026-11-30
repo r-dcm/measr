@@ -40,6 +40,19 @@ S7::method(default_stan_args, list(cmdstanr, mcmc)) <-
     )
   }
 
+S7::method(default_stan_args, list(stanli, mcmc)) <-
+  function(backend, method, ...) {
+    # If `mc.cores` is not set, `parallel_chains = NULL` uses stanli's default
+    # of running all chains in parallel.
+    list(
+      samples = 2000,
+      warmup = 2000,
+      chains = 4,
+      parallel_chains = getOption("mc.cores"),
+      delta = 0.95
+    )
+  }
+
 S7::method(default_stan_args, list(rstan, optim)) <-
   function(backend, method, ...) {
     list(algorithm = "LBFGS")
@@ -50,12 +63,22 @@ S7::method(default_stan_args, list(cmdstanr, optim)) <-
     list(algorithm = "lbfgs")
   }
 
+S7::method(default_stan_args, list(stanli, optim)) <-
+  function(backend, method, ...) {
+    list()
+  }
+
 S7::method(default_stan_args, list(rstan, variational)) <-
   function(backend, method, ...) {
     list(tol_rel_obj = 0.001, iter = 10000, output_samples = 2000)
   }
 
 S7::method(default_stan_args, list(cmdstanr, variational)) <-
+  function(backend, method, ...) {
+    list(tol_rel_obj = 0.001, iter = 10000, draws = 2000)
+  }
+
+S7::method(default_stan_args, list(stanli, variational)) <-
   function(backend, method, ...) {
     list(tol_rel_obj = 0.001, iter = 10000, draws = 2000)
   }
@@ -70,9 +93,21 @@ S7::method(default_stan_args, list(cmdstanr, pathfinder)) <-
     )
   }
 
+# stanli only supports a single path
+S7::method(default_stan_args, list(stanli, pathfinder)) <-
+  function(backend, method, ...) {
+    list(tol_rel_obj = 0.001, draws = 2000)
+  }
+
 S7::method(default_stan_args, list(rstan, gqs)) <-
   function(backend, method, ..., draws = NULL) {
     list(draws = posterior::as_draws_matrix(draws))
+  }
+
+# generated quantities for stanli models are run with rstan
+S7::method(default_stan_args, list(stanli, gqs)) <-
+  function(backend, method, ..., draws = NULL) {
+    default_stan_args(rstan(), method, draws = draws)
   }
 
 S7::method(default_stan_args, list(cmdstanr, gqs)) <-

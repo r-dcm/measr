@@ -38,7 +38,7 @@ jobs:
         with:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
-          extra-repositories: https://stan-dev.r-universe.dev
+          extra-repositories: https://stan-dev.r-universe.dev https://seantalts.r-universe.dev
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -51,6 +51,11 @@ jobs:
         run: |
           cmdstanr::check_cmdstan_toolchain(fix = TRUE)
           cmdstanr::install_cmdstan(cores = 2)
+        shell: Rscript {0}
+
+      - name: Install stanli runtime
+        run: |
+          stanli::stanli_install()
         shell: Rscript {0}
 
       - uses: r-lib/actions/check-r-package@v2

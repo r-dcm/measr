@@ -67,11 +67,12 @@ Suggests:
     rmarkdown,
     roxygen2,
     spelling,
+    stanli,
     testthat (>= 3.1.9),
     withr
 Remotes:
     r-dcm/dcmstan
-Additional_repositories: https://stan-dev.r-universe.dev
+Additional_repositories: https://stan-dev.r-universe.dev, https://seantalts.r-universe.dev
 Config/testthat/edition: 3
 Config/Needs/website: r-dcm/rdcmtemplate, wjakethompson/wjake, showtext, ggdist, english
 Config/Needs/documentation: openpharma/roxylint, doclisting

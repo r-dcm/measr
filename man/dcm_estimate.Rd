@@ -34,14 +34,18 @@ identifiers.}
 Stan's variational algorithm; \code{"mcmc"}, which uses Stan's sampling method;
 \code{"optim"}, which uses Stan's optimizer; or \code{"pathfinder"} which uses Stan's
 pathfinder variational inference algorithm (only available if
-\code{backend = "cmdstanr"}).}
+\code{backend = "cmdstanr"} or \code{backend = "stanli"}).}
 
 \item{backend}{Character string naming the package to use as the backend for
-fitting the Stan model. Options are \code{"rstan"} (the default) or
-\code{"cmdstanr"}. Can be set globally for the current \code{R} session via the
-"measr.backend" option (see \code{\link[=options]{options()}}). Details on the rstan and
-cmdstanr packages are available at \url{https://mc-stan.org/rstan/} and
-\url{https://mc-stan.org/cmdstanr/}, respectively.}
+fitting the Stan model. Options are \code{"rstan"} (the default),
+\code{"cmdstanr"}, or \code{"stanli"}. Can be set globally for the current \code{R}
+session via the "measr.backend" option (see \code{\link[=options]{options()}}). Details on the
+rstan, cmdstanr, and stanli packages are available at
+\url{https://mc-stan.org/rstan/}, \url{https://mc-stan.org/cmdstanr/},
+and \url{https://github.com/seantalts/stanli}, respectively. Note that
+with \code{backend = "stanli"} and \code{method = "optim"}, the estimated mode
+includes the Jacobian adjustment, so estimates can differ from those
+found with rstan or cmdstanr.}
 
 \item{file}{Either \code{NULL} (the default) or a character string. If a character
 string, the fitted model object is saved as an \code{.rds} object using
@@ -71,6 +75,12 @@ or \code{\link[rstan:optimizing]{rstan::optimizing()}}.
 \code{\link[cmdstanr:sample]{$sample()}} or
 \code{\link[cmdstanr:optimize]{$optimize()}} methods of the
 \link[cmdstanr:CmdStanModel]{CmdStanModel} class.
+\item For \code{backend = "stanli"}, arguments are passed to
+\code{stanli::sample_model()}, \code{stanli::optimize_model()},
+\code{stanli::variational_model()}, or \code{stanli::pathfinder_model()}.
+Arguments for building the model (e.g., \code{threads_per_chain}) are passed
+to \code{stanli::stanli_model()}. Arguments use stanli's names (e.g.,
+\code{warmup}, \code{samples}, and \code{delta} for MCMC).
 }}
 }
 \value{
