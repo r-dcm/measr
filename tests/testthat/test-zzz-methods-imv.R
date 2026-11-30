@@ -326,3 +326,111 @@ test_that("imv errors are informative", {
     imv(rstn_dina, cv = "kfold", refit_args = list(1))
   })
 })
+
+# add_criterion ----------------------------------------------------------------
+test_that("imv predictions can be stored and reused", {
+  cached_dina <- add_criterion(rstn_dina, criterion = "imv")
+  cached_dino <- add_criterion(dino_on_dina, criterion = "imv")
+  expect_named(cached_dina@criteria$imv, c("settings", "predictions"))
+  expect_equal(
+    cached_dina@criteria$imv$settings,
+    list(cv = "loro", folds = NULL, seed = NULL)
+  )
+  expect_equal(
+    cached_dina@criteria$imv$predictions,
+    imv_predictions(rstn_dina, cv = "loro"),
+    ignore_attr = TRUE
+  )
+
+  expected <- imv(rstn_dina, dino_on_dina, model_names = c("dina", "dino"))
+
+  local_mocked_bindings(
+    imv_predictions = function(...) stop("recomputed")
+  )
+  expect_equal(
+    imv(cached_dina, cached_dino, model_names = c("dina", "dino")),
+    expected
+  )
+
+  # different settings or force recalculate the predictions
+  expect_error(imv(cached_dina, cached_dino, force = TRUE), "recomputed")
+  expect_error(
+    imv(cached_dina, cached_dino, cv = "kfold", folds = 2),
+    "recomputed"
+  )
+  expect_error(
+    imv(cached_dina, cached_dino, newdata = dina_data[1:10, ]),
+    "recomputed"
+  )
+
+  # existing criteria aren't overwritten unless requested
+  expect_identical(add_criterion(cached_dina, criterion = "imv"), cached_dina)
+  expect_error(
+    add_criterion(cached_dina, criterion = "imv", overwrite = TRUE),
+    "recomputed"
+  )
+})
+
+test_that("stored k-fold predictions are reused with the same seed", {
+  kfold_args <- list(precompiled = stanmodels$test_dina)
+  cached_dina <- add_criterion(
+    rstn_dina,
+    criterion = "imv",
+    cv = "kfold",
+    folds = 2,
+    refit_args = kfold_args
+  )
+  seed <- cached_dina@criteria$imv$settings$seed
+  expect_equal(cached_dina@criteria$imv$settings$cv, "kfold")
+  expect_equal(cached_dina@criteria$imv$settings$folds, 2)
+  expect_true(rlang::is_integerish(seed))
+
+  # the stored seed is used to refit other models with the same folds
+  res <- imv(
+    cached_dina,
+    dino_on_dina,
+    cv = "kfold",
+    folds = 2,
+    model_names = c("rstn_dina", "dino_on_dina"),
+    refit_args = kfold_args
+  )
+  expected <- imv(
+    rstn_dina,
+    dino_on_dina,
+    cv = "kfold",
+    folds = 2,
+    seed = seed,
+    refit_args = kfold_args
+  )
+  expect_equal(res, expected)
+
+  cached_dino <- add_criterion(
+    dino_on_dina,
+    criterion = "imv",
+    cv = "kfold",
+    folds = 2,
+    seed = seed,
+    refit_args = kfold_args
+  )
+  local_mocked_bindings(
+    imv_predictions = function(...) stop("recomputed")
+  )
+  expect_equal(
+    imv(cached_dina, cached_dino, cv = "kfold", folds = 2),
+    imv(cached_dina, cached_dino, cv = "kfold", folds = 2, seed = seed)
+  )
+  expect_equal(
+    imv(
+      cached_dina,
+      cached_dino,
+      cv = "kfold",
+      folds = 2,
+      model_names = c("rstn_dina", "dino_on_dina")
+    ),
+    expected
+  )
+  expect_error(
+    imv(cached_dina, cached_dino, cv = "kfold", folds = 3),
+    "recomputed"
+  )
+})
