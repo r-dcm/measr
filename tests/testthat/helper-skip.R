@@ -35,3 +35,11 @@ skip_on_cran_os <- function(os) {
     testthat::skip(msg)
   }
 }
+
+skip_if_no_stanli <- function() {
+  testthat::skip_if_not_installed("stanli")
+  if (!stanli::stanli_available()) {
+    testthat::skip("stanli runtime is not installed")
+  }
+  invisible(TRUE)
+}

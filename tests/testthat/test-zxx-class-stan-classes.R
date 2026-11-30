@@ -13,4 +13,5 @@ test_that("backend methods work", {
   expect_s7_class(stanbackend(), stanbackend)
   expect_s7_class(rstan(), stanbackend)
   expect_s7_class(cmdstanr(), stanbackend)
+  expect_s7_class(stanli(), stanbackend)
 })
