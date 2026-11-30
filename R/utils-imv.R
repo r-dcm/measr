@@ -248,3 +248,89 @@ imv_clean_newdata <- function(model, newdata, missing, identifier) {
     arg_qmatrix = "x"
   )
 }
+
+# k-fold cross-validation ------------------------------------------------------
+# Assign each observed response to one of `k` folds for "missing response"
+# cross-validation (Domingue et al., 2024). Folds are stratified by both
+# respondent and item using a Latin square design, so that each fold holds out
+# roughly 1/k of every respondent's responses and 1/k of every item's
+# responses. Responses that cannot be held out without leaving a respondent or
+# item with no training data are assigned a fold of `NA` (i.e., they are always
+# used for training and never predicted).
+imv_folds <- function(clean_data, k, seed, call = rlang::caller_env()) {
+  resp <- as.integer(clean_data$resp_id)
+  item <- as.integer(clean_data$item_id)
+
+  item_n <- tabulate(item, nbins = nlevels(clean_data$item_id))
+  if (any(item_n < 2)) {
+    cli::cli_abort(
+      paste(
+        "All items must have at least 2 observed responses for k-fold",
+        "cross-validation, but {.val {levels(clean_data$item_id)[item_n < 2]}}",
+        "{cli::qty(sum(item_n < 2))}do{?es/} not."
+      ),
+      call = call
+    )
+  }
+
+  fold <- with_local_seed(seed, {
+    resp_order <- sample(nlevels(clean_data$resp_id))
+    item_order <- sample(nlevels(clean_data$item_id))
+    ((resp_order[resp] + item_order[item]) %% k) + 1L
+  })
+
+  fold <- imv_fold_repair(fold, resp = resp, item = item, k = k)
+
+  num_excluded <- sum(is.na(fold))
+  if (num_excluded > 0) {
+    cli::cli_inform(
+      paste(
+        "{num_excluded} response{?s} could not be held out without leaving",
+        "a respondent or item with no training data, and will not be",
+        "predicted."
+      )
+    )
+  }
+
+  as.integer(fold)
+}
+
+# Ensure every respondent and item has at least one training response in each
+# fold. Held out responses for respondents or items with no training data in a
+# fold are moved to the training data for all folds (i.e., `fold = NA`).
+# Moving responses into the training data can never remove training data, so a
+# single pass over the folds is sufficient.
+imv_fold_repair <- function(fold, resp, item, k) {
+  for (f in seq_len(k)) {
+    train <- is.na(fold) | fold != f
+    resp_train <- tabulate(resp[train], nbins = max(resp))
+    item_train <- tabulate(item[train], nbins = max(item))
+
+    fix <- !train & (resp_train[resp] == 0 | item_train[item] == 0)
+    fold[fix] <- NA
+  }
+
+  fold
+}
+
+# Evaluate `expr` with a specific seed, without changing the global random
+# number generator state. If `seed` is `NULL`, `expr` is evaluated with the
+# current state.
+with_local_seed <- function(seed, expr) {
+  if (is.null(seed)) {
+    return(expr)
+  }
+
+  global_env <- globalenv()
+  old_seed <- global_env$.Random.seed
+  on.exit({
+    if (is.null(old_seed)) {
+      rm(".Random.seed", envir = global_env)
+    } else {
+      assign(".Random.seed", old_seed, envir = global_env)
+    }
+  })
+
+  set.seed(seed)
+  expr
+}
