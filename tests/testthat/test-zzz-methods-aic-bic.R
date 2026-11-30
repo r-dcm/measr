@@ -43,6 +43,33 @@ test_that("aic and bic use the log-likelihood, not the log posterior", {
   expect_false(isTRUE(all.equal(dina_log_lik, rstn_dina@model$value)))
 })
 
+test_that("aic and bic work with cmdstanr", {
+  skip_if_not(identical(Sys.getenv("NOT_CRAN"), "true"), "No cmdstanr on CRAN")
+  skip_if_not_installed("cmdstanr")
+
+  out <- capture.output(
+    suppressMessages(
+      cmds_dina <- dcm_estimate(
+        dina_spec,
+        data = dina_data,
+        identifier = "resp_id",
+        method = "optim",
+        backend = "cmdstanr",
+        seed = 63277
+      )
+    )
+  )
+
+  num_params <- 55
+  n <- 750
+  dina_log_lik <- sum(loglik_array(cmds_dina))
+
+  expect_equal(aic(cmds_dina), (-2 * dina_log_lik) + (2 * num_params))
+  expect_equal(bic(cmds_dina), (-2 * dina_log_lik) + (log(n) * num_params))
+  expect_equal(aic(cmds_dina), aic(rstn_dina), tolerance = 0.01)
+  expect_equal(bic(cmds_dina), bic(rstn_dina), tolerance = 0.01)
+})
+
 test_that("store aic and bic", {
   # dina aic -------------------------------------------------------------------
   expect_true(rlang::is_empty(rstn_dina@criteria$aic))
