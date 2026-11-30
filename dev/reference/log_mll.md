@@ -91,8 +91,8 @@ model <- dcm_estimate(
 #> Chain 1: 
 #> Chain 1: 
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000104 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.04 seconds.
+#> Chain 1: Gradient evaluation took 0.000101 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.01 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 

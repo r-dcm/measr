@@ -23,6 +23,22 @@
   [`loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)
   returns a data frame with a `model` column instead of row names.
 
+- [`aic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) and
+  [`bic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) now use
+  the log-likelihood at the posterior mode, calculated from the
+  generated quantities `log_lik`, for models estimated with
+  `method = "optim"`. Previously, the `rstan` and `cmdstanr` backends
+  used the optimizer’s objective value, which is the log posterior and
+  includes the priors. AIC and BIC values for these models will
+  therefore differ from those calculated with earlier versions of measr.
+
+- The number of parameters used to penalize
+  [`aic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) and
+  [`bic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) no longer
+  counts `lp__` for models estimated with `backend = "cmdstanr"` and
+  `method = "optim"`. AIC and BIC from the `rstan` and `cmdstanr`
+  backends now agree.
+
 - Updates to
   [`log_mll()`](https://measr.r-dcm.org/dev/reference/log_mll.md) and
   [`bayes_factor()`](https://measr.r-dcm.org/dev/reference/bayes_factor.md)
