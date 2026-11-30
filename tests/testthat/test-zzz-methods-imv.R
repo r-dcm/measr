@@ -324,6 +324,8 @@ test_that("imv errors are informative", {
     imv(rstn_dina, null_model = "overall")
     imv(rstn_dina, cv = "kfold", folds = 1)
     imv(rstn_dina, cv = "kfold", refit_args = list(1))
+    imv(rstn_dina, cv = "kfold", refit_args = list(seed = 1, data = dina_data))
+    add_criterion(rstn_dina, "imv", cv = "kfold", refit_args = list(file = "f"))
   })
 })
 

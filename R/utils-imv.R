@@ -458,3 +458,35 @@ with_local_seed <- function(seed, expr) {
   set.seed(seed)
   expr
 }
+
+# Arguments for refitting models must be a named list, and can't include
+# arguments that are set by the IMV cross-validation.
+check_refit_args <- function(refit_args, call = rlang::caller_env()) {
+  if (!is.list(refit_args) || !rlang::is_named2(refit_args)) {
+    rdcmchecks::abort_bad_argument(
+      arg = "refit_args",
+      must = "be a named list",
+      call = call
+    )
+  }
+
+  reserved <- c(
+    "dcm_spec", "data", "missing", "identifier", "method", "backend",
+    "file", "file_refit", "seed"
+  )
+  bad_args <- intersect(names(refit_args), reserved)
+  if (length(bad_args)) {
+    cli::cli_abort(
+      c(
+        "{.arg refit_args} must not include {.arg {bad_args}}.",
+        "i" = paste(
+          "Models are refit with the specification, data, method, and",
+          "backend of the original model, using {.arg seed} for the refits."
+        )
+      ),
+      call = call
+    )
+  }
+
+  invisible(refit_args)
+}

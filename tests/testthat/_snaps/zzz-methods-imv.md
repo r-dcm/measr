@@ -48,4 +48,16 @@
     Condition
       Error in `imv()`:
       ! `refit_args` must be a named list
+    Code
+      imv(rstn_dina, cv = "kfold", refit_args = list(seed = 1, data = dina_data))
+    Condition
+      Error in `imv()`:
+      ! `refit_args` must not include `seed` and `data`.
+      i Models are refit with the specification, data, method, and backend of the original model, using `seed` for the refits.
+    Code
+      add_criterion(rstn_dina, "imv", cv = "kfold", refit_args = list(file = "f"))
+    Condition
+      Error in `add_criterion()`:
+      ! `refit_args` must not include `file`.
+      i Models are refit with the specification, data, method, and backend of the original model, using `seed` for the refits.
 

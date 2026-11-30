@@ -271,13 +271,7 @@ S7::method(imv, measrdcm) <- function(
   check_number_whole(folds, min = 2, call = call)
   check_number_whole(seed, allow_null = TRUE, call = call)
   check_number_whole(ndraws, min = 1, allow_null = TRUE, call = call)
-  if (!is.list(refit_args) || !rlang::is_named2(refit_args)) {
-    rdcmchecks::abort_bad_argument(
-      arg = "refit_args",
-      must = "be a named list",
-      call = call
-    )
-  }
+  check_refit_args(refit_args, call = call)
   check_bool(force, call = call)
 
   # get predictions ------------------------------------------------------------

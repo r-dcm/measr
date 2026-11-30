@@ -179,9 +179,7 @@ add_criterion <- function(
   cv <- rlang::arg_match(cv, values = c("loro", "kfold"))
   check_number_whole(folds, min = 2)
   check_number_whole(seed, allow_null = TRUE)
-  if (!is.list(refit_args) || !rlang::is_named2(refit_args)) {
-    rdcmchecks::abort_bad_argument(arg = "refit_args", must = "be a named list")
-  }
+  check_refit_args(refit_args)
 
   # determine which criteria to estimate ---------------------------------------
   new_criteria <- setdiff(criterion, names(x@criteria))
