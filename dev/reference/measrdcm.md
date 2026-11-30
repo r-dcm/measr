@@ -59,7 +59,9 @@ measrdcm(
   [rstan::stanfit](https://mc-stan.org/rstan/reference/stanfit-class.html)
   if `backend = "rstan"` and
   [`CmdStanMCMC`](https://mc-stan.org/cmdstanr/reference/CmdStanMCMC.html)
-  if `backend = "cmdstanr"` was specified when fitting the model.
+  if `backend = "cmdstanr"` was specified when fitting the model. If
+  `backend = "stanli"`, it is a `stanli_fit` object (or a list for
+  `method = "optim"`) with the live model pointer removed.
 
 - respondent_estimates:
 
@@ -87,8 +89,8 @@ measrdcm(
 
 - version:
 
-  The versions of measr, *Stan*, and rstan or cmdstanr that were used to
-  fit the model.
+  The versions of measr, *Stan*, and rstan, cmdstanr, or stanli that
+  were used to fit the model.
 
 ## Value
 

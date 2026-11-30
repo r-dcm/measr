@@ -216,14 +216,23 @@ the <code>backend</code> argument. The default backend is
 model. Alternatively, we can use the <a href="https://mc-stan.org/cmdstanr/" class="external-link">cmdstanr</a> package to estimate
 the model by specifying <code>backend = "cmdstanr"</code>. The cmdstanr
 package works by using a local installation of <em>Stan</em> to estimate
-the models, rather than the version that is pre-compiled in rstan. Once
-a backend has been chosen, we can supply additional arguments to those
-specific estimating functions. In the example below, we specify 1,000
-warm-up iterations per chain, 500 post-warm-up iterations per chain, and
-4 cores to run the chains in parallel. The full set up options available
-for rstan and cmdstanr can be found by looking at the help pages for
-<code>?rstan::sampling()</code> and
-<code><a href="https://mc-stan.org/cmdstanr/reference/model-method-sample.html" class="external-link">?cmdstanr::`model-method-sample`</a></code>, respectively.</p>
+the models, rather than the version that is pre-compiled in rstan. A
+third option is <code>backend = "stanli"</code>, which uses the <a href="https://github.com/seantalts/stanli" class="external-link">stanli</a> package, a
+<em>Stan</em> interpreter that does not require a C++ toolchain and may
+estimate models faster. stanli is not on CRAN; it can be installed with
+<code>install.packages("stanli", repos = "https://seantalts.r-universe.dev")</code>,
+followed by <code><a href="https://rdrr.io/pkg/stanli/man/stanli_install.html" class="external-link">stanli::stanli_install()</a></code> to download its
+runtime. Note that stanli uses its own argument names (e.g.,
+<code>warmup</code> and <code>samples</code> instead of
+<code>iter_warmup</code> and <code>iter_sampling</code>). Once a backend
+has been chosen, we can supply additional arguments to those specific
+estimating functions. In the example below, we specify 1,000 warm-up
+iterations per chain, 500 post-warm-up iterations per chain, and 4 cores
+to run the chains in parallel. The full set up options available for
+rstan, cmdstanr, and stanli can be found by looking at the help pages
+for <code>?rstan::sampling()</code>,
+<code><a href="https://mc-stan.org/cmdstanr/reference/model-method-sample.html" class="external-link">?cmdstanr::`model-method-sample`</a></code>, and
+<code>?stanli::sample_model()</code>, respectively.</p>
 <p>Finally, because estimating these models can be time intensive, we
 can specify a <code>file</code>. If a file is specified, an R object of
 the fitted model will be automatically saved to the specified file. If

@@ -143,14 +143,24 @@ Alternatively, we can use the [cmdstanr](https://mc-stan.org/cmdstanr/)
 package to estimate the model by specifying `backend = "cmdstanr"`. The
 cmdstanr package works by using a local installation of *Stan* to
 estimate the models, rather than the version that is pre-compiled in
-rstan. Once a backend has been chosen, we can supply additional
-arguments to those specific estimating functions. In the example below,
-we specify 1,000 warm-up iterations per chain, 500 post-warm-up
-iterations per chain, and 4 cores to run the chains in parallel. The
-full set up options available for rstan and cmdstanr can be found by
-looking at the help pages for `?rstan::sampling()` and
+rstan. A third option is `backend = "stanli"`, which uses the
+[stanli](https://github.com/seantalts/stanli) package, a *Stan*
+interpreter that does not require a C++ toolchain and may estimate
+models faster. stanli is not on CRAN; it can be installed with
+`install.packages("stanli", repos = "https://seantalts.r-universe.dev")`,
+followed by
+[`stanli::stanli_install()`](https://rdrr.io/pkg/stanli/man/stanli_install.html)
+to download its runtime. Note that stanli uses its own argument names
+(e.g., `warmup` and `samples` instead of `iter_warmup` and
+`iter_sampling`). Once a backend has been chosen, we can supply
+additional arguments to those specific estimating functions. In the
+example below, we specify 1,000 warm-up iterations per chain, 500
+post-warm-up iterations per chain, and 4 cores to run the chains in
+parallel. The full set up options available for rstan, cmdstanr, and
+stanli can be found by looking at the help pages for
+`?rstan::sampling()`,
 [`` ?cmdstanr::`model-method-sample` ``](https://mc-stan.org/cmdstanr/reference/model-method-sample.html),
-respectively.
+and `?stanli::sample_model()`, respectively.
 
 Finally, because estimating these models can be time intensive, we can
 specify a `file`. If a file is specified, an R object of the fitted

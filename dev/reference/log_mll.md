@@ -3,9 +3,9 @@
 Calculate the log marginal likelihood with bridge sampling (Meng & Wong,
 1996). This is a wrapper around
 [`bridgesampling::bridge_sampler()`](https://rdrr.io/pkg/bridgesampling/man/bridge_sampler.html).
-Log marginal likelihoods are available for models estimated with either
-backend (i.e., `{rstan}` or `{cmdstanr}`) using `method = "mcmc"` or
-`method = "variational"`.
+Log marginal likelihoods are available for models estimated with any
+backend (i.e., `{rstan}`, `{cmdstanr}`, or `{stanli}`) using
+`method = "mcmc"` or `method = "variational"`.
 
 ## Usage
 
@@ -38,9 +38,10 @@ The estimate of the log marginal likelihood.
 
 The bridge sampler evaluates the log density of the model using
 `{rstan}`. If a compiled `{rstan}` model is not available (i.e., the
-model was estimated with `backend = "cmdstanr"`), the model is compiled
-when `log_mll()` is called. A model estimated with `{rstan}` in a
-previous *R* session is restored from the saved model object.
+model was estimated with `backend = "cmdstanr"` or
+`backend = "stanli"`), the model is compiled when `log_mll()` is called.
+A model estimated with `{rstan}` in a previous *R* session is restored
+from the saved model object.
 
 Bridge sampling assumes that the draws come from the posterior
 distribution. The draws from `method = "variational"` are from an
@@ -91,8 +92,8 @@ model <- dcm_estimate(
 #> Chain 1: 
 #> Chain 1: 
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000101 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.01 seconds.
+#> Chain 1: Gradient evaluation took 0.000131 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.31 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 

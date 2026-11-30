@@ -70,6 +70,8 @@ objects.</p>
 <span></span>
 <span><span class="fu">cmdstanr</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">stanli</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">mcmc</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">optim</span><span class="op">(</span><span class="op">)</span></span>
@@ -93,10 +95,13 @@ an <code>rstan</code> S7 object).</p>
 <h3 id="back-end-classes">Back-end classes<a class="anchor" aria-label="anchor" href="#back-end-classes"></a></h3>
 
 
-<p>There are two classes for estimation backends, which define the package that
-should be used, or was used, to estimate a model. Both classes inherit from
-<code>measr::stanbackend</code>.</p><ul><li><p>The <code>rstan()</code> class indicates use of the <code>{rstan}</code> package.</p></li>
+<p>There are three classes for estimation backends, which define the package
+that should be used, or was used, to estimate a model. All classes inherit
+from <code>measr::stanbackend</code>.</p><ul><li><p>The <code>rstan()</code> class indicates use of the <code>{rstan}</code> package.</p></li>
 <li><p><code>cmdstanr()</code> indicates use of the <code>{cmdstanr}</code> package.</p></li>
+<li><p><code>stanli()</code> indicates use of the <code>{stanli}</code> package, a <em>Stan</em> interpreter
+that does not require a C++ toolchain
+(<a href="https://github.com/seantalts/stanli" class="external-link">https://github.com/seantalts/stanli</a>).</p></li>
 </ul></div>
 
 <div class="section">
@@ -107,25 +112,33 @@ should be used, or was used, to estimate a model. Both classes inherit from
 used, for a model. All method classes inherit from <code>measr::stanmethod</code>.</p><ul><li><p>The <code>mcmc()</code> class indicates the use of Markov chain Monte Carlo via
 <code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-sampling.html" class="external-link">rstan::sampling()</a></code> when using <code>{rstan}</code> or the
 <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-sample.html" class="external-link">$sample()</a></code> method of the
-<a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>.</p></li>
+<a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>, or
+<code><a href="https://rdrr.io/pkg/stanli/man/sample_model.html" class="external-link">stanli::sample_model()</a></code> when using <code>{stanli}</code>.</p></li>
 <li><p>The <code>variational()</code> class indicated the use of Stan's variational algorithm
 for approximate posterior sampling via <code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-vb.html" class="external-link">rstan::vb()</a></code> when using <code>{rstan}</code> or
 the <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-variational.html" class="external-link">$variational()</a></code> method of the
-<a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>.</p></li>
+<a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>, or
+<code><a href="https://rdrr.io/pkg/stanli/man/variational_model.html" class="external-link">stanli::variational_model()</a></code> when using <code>{stanli}</code>.</p></li>
 <li><p>The <code>pathfinder()</code> class indicates the use of pathfinder variational
 inference algorithm via the <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-pathfinder.html" class="external-link">$pathfinder()</a></code> method
-of the <a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a>. This method is only available
-when using <code>{cmdstanr}</code>.</p></li>
+of the <a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> when using <code>{cmdstanr}</code>, or
+<code><a href="https://rdrr.io/pkg/stanli/man/pathfinder_model.html" class="external-link">stanli::pathfinder_model()</a></code> when using <code>{stanli}</code>. This method is not
+available when using <code>{rstan}</code>.</p></li>
 <li><p>The <code>optim()</code> class indicates the use maximum-likelihood via
 <code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-optimizing.html" class="external-link">rstan::optimizing()</a></code> when using <code>{rstan}</code> or the
 <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-optimize.html" class="external-link">$optimize()</a></code> method of the
-<a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>.</p></li>
+<a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>, or
+<code><a href="https://rdrr.io/pkg/stanli/man/optimize_model.html" class="external-link">stanli::optimize_model()</a></code> when using <code>{stanli}</code>. Note that
+<code><a href="https://rdrr.io/pkg/stanli/man/optimize_model.html" class="external-link">stanli::optimize_model()</a></code> always includes the Jacobian adjustment, so the
+estimated mode can differ from the mode found by <code>{rstan}</code> or <code>{cmdstanr}</code>.</p></li>
 <li><p>Finally, there is a <code>gqs()</code> class for use when a model has previously been
 estimated and were are interested in calculating generated quantities (e.g.,
 <code><a href="score.html">score()</a></code>, <code><a href="loglik_array.html">loglik_array()</a></code>).
 The <code>gqs()</code> class indicates the use of <code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-gqs.html" class="external-link">rstan::gqs()</a></code> when using <code>{rstan}</code>
 and the <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-generate-quantities.html" class="external-link">$generate_quantities()</a></code> method of
-the <a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>.</p></li>
+the <a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class when using <code>{cmdstanr}</code>.
+<code>{stanli}</code> does not support generated quantities for an existing set of
+draws, so models estimated with <code>{stanli}</code> use <code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-gqs.html" class="external-link">rstan::gqs()</a></code>.</p></li>
 </ul></div>
 
     </div>

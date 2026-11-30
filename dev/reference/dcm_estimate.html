@@ -103,16 +103,20 @@ identifiers.</p></dd>
 Stan's variational algorithm; <code>"mcmc"</code>, which uses Stan's sampling method;
 <code>"optim"</code>, which uses Stan's optimizer; or <code>"pathfinder"</code> which uses Stan's
 pathfinder variational inference algorithm (only available if
-<code>backend = "cmdstanr"</code>).</p></dd>
+<code>backend = "cmdstanr"</code> or <code>backend = "stanli"</code>).</p></dd>
 
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>Character string naming the package to use as the backend for
-fitting the Stan model. Options are <code>"rstan"</code> (the default) or
-<code>"cmdstanr"</code>. Can be set globally for the current <code>R</code> session via the
-"measr.backend" option (see <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>). Details on the rstan and
-cmdstanr packages are available at <a href="https://mc-stan.org/rstan/" class="external-link">https://mc-stan.org/rstan/</a> and
-<a href="https://mc-stan.org/cmdstanr/" class="external-link">https://mc-stan.org/cmdstanr/</a>, respectively.</p></dd>
+fitting the Stan model. Options are <code>"rstan"</code> (the default),
+<code>"cmdstanr"</code>, or <code>"stanli"</code>. Can be set globally for the current <code>R</code>
+session via the "measr.backend" option (see <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>). Details on the
+rstan, cmdstanr, and stanli packages are available at
+<a href="https://mc-stan.org/rstan/" class="external-link">https://mc-stan.org/rstan/</a>, <a href="https://mc-stan.org/cmdstanr/" class="external-link">https://mc-stan.org/cmdstanr/</a>,
+and <a href="https://github.com/seantalts/stanli" class="external-link">https://github.com/seantalts/stanli</a>, respectively. Note that
+with <code>backend = "stanli"</code> and <code>method = "optim"</code>, the estimated mode
+includes the Jacobian adjustment, so estimates can differ from those
+found with rstan or cmdstanr.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
@@ -144,6 +148,12 @@ or <code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-optimizin
 <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-sample.html" class="external-link">$sample()</a></code> or
 <code><a href="https://mc-stan.org/cmdstanr/reference/model-method-optimize.html" class="external-link">$optimize()</a></code> methods of the
 <a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a> class.</p></li>
+<li><p>For <code>backend = "stanli"</code>, arguments are passed to
+<code><a href="https://rdrr.io/pkg/stanli/man/sample_model.html" class="external-link">stanli::sample_model()</a></code>, <code><a href="https://rdrr.io/pkg/stanli/man/optimize_model.html" class="external-link">stanli::optimize_model()</a></code>,
+<code><a href="https://rdrr.io/pkg/stanli/man/variational_model.html" class="external-link">stanli::variational_model()</a></code>, or <code><a href="https://rdrr.io/pkg/stanli/man/pathfinder_model.html" class="external-link">stanli::pathfinder_model()</a></code>.
+Arguments for building the model (e.g., <code>threads_per_chain</code>) are passed
+to <code><a href="https://rdrr.io/pkg/stanli/man/stanli_model.html" class="external-link">stanli::stanli_model()</a></code>. Arguments use stanli's names (e.g.,
+<code>warmup</code>, <code>samples</code>, and <code>delta</code> for MCMC).</p></li>
 </ul></dd>
 
 </dl></div>

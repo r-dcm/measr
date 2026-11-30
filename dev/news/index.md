@@ -2,6 +2,20 @@
 
 ## measr (development version)
 
+- Models can now be estimated with the stanli package, a *Stan*
+  interpreter that does not require a C++ toolchain, using
+  `backend = "stanli"` in
+  [`dcm_estimate()`](https://measr.r-dcm.org/dev/reference/dcm_estimate.md)
+  ([\#92](https://github.com/r-dcm/measr/issues/92)). All estimation
+  methods are supported, and all post-estimation functions work with
+  stanli models. Generated quantities (e.g., for
+  [`score()`](https://measr.r-dcm.org/dev/reference/score.md) and
+  [`loglik_array()`](https://measr.r-dcm.org/dev/reference/loglik_array.md))
+  are calculated with rstan, because stanli does not support standalone
+  generated quantities. With `method = "optim"`, stanli’s estimated mode
+  includes the Jacobian adjustment, so estimates can differ from those
+  found with rstan or cmdstanr.
+
 - measr is now compatible with S7 1.0.0. S7 methods are registered with
   [`S7::S7_on_load()`](https://rconsortium.github.io/S7/reference/S7_on_load.html),
   and measr now requires the development versions of S7 and dcmstan.

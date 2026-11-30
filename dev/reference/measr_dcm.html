@@ -151,11 +151,12 @@ are used, as specified by <code><a href="https://dcmstan.r-dcm.org/reference/def
 
 <dt id="arg-backend">backend<a class="anchor" aria-label="anchor" href="#arg-backend"></a></dt>
 <dd><p>Character string naming the package to use as the backend for
-fitting the Stan model. Options are <code>"rstan"</code> (the default) or
-<code>"cmdstanr"</code>. Can be set globally for the current <code>R</code> session via the
-"measr.backend" option (see <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>). Details on the rstan and
-cmdstanr packages are available at <a href="https://mc-stan.org/rstan/" class="external-link">https://mc-stan.org/rstan/</a> and
-<a href="https://mc-stan.org/cmdstanr/" class="external-link">https://mc-stan.org/cmdstanr/</a>, respectively.</p></dd>
+fitting the Stan model. Options are <code>"rstan"</code> (the default),
+<code>"cmdstanr"</code>, or <code>"stanli"</code>. Can be set globally for the current <code>R</code>
+session via the "measr.backend" option (see <code><a href="https://rdrr.io/r/base/options.html" class="external-link">options()</a></code>). Details on the
+rstan, cmdstanr, and stanli packages are available at
+<a href="https://mc-stan.org/rstan/" class="external-link">https://mc-stan.org/rstan/</a>, <a href="https://mc-stan.org/cmdstanr/" class="external-link">https://mc-stan.org/cmdstanr/</a>,
+and <a href="https://github.com/seantalts/stanli" class="external-link">https://github.com/seantalts/stanli</a>, respectively.</p></dd>
 
 
 <dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
@@ -189,6 +190,8 @@ or
 methods of the
 <a href="https://mc-stan.org/cmdstanr/reference/CmdStanModel.html" class="external-link">CmdStanModel</a>
 class.</p></li>
+<li><p>For <code>backend = "stanli"</code>, arguments are passed to
+<code><a href="https://rdrr.io/pkg/stanli/man/sample_model.html" class="external-link">stanli::sample_model()</a></code> or <code><a href="https://rdrr.io/pkg/stanli/man/optimize_model.html" class="external-link">stanli::optimize_model()</a></code>.</p></li>
 </ul></dd>
 
 </dl></div>
