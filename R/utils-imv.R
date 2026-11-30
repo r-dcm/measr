@@ -89,7 +89,11 @@ predict_responses <- function(pi, log_vc, cond, target = NULL, num_resp) {
   }
 
   # normalize to posterior class probabilities
-  target_log_post <- target_log_post - apply(target_log_post, 1, max)
+  row_max <- target_log_post[cbind(
+    seq_len(nrow(target_log_post)),
+    max.col(target_log_post, ties.method = "first")
+  )]
+  target_log_post <- target_log_post - row_max
   target_post <- exp(target_log_post)
   target_post <- target_post / rowSums(target_post)
 
