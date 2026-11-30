@@ -24,9 +24,9 @@
 #' @details
 #' The bridge sampler evaluates the log density of the model using `{rstan}`. If
 #' a compiled `{rstan}` model is not available (i.e., the model was estimated
-#' with `backend = "cmdstanr"` or `backend = "stanli"`), the model is compiled when `log_mll()` is
-#' called. A model estimated with `{rstan}` in a previous *R* session is
-#' restored from the saved model object.
+#' with `backend = "cmdstanr"` or `backend = "stanli"`), the model is compiled
+#' when `log_mll()` is called. A model estimated with `{rstan}` in a previous
+#' *R* session is restored from the saved model object.
 #'
 #' Bridge sampling assumes that the draws come from the posterior distribution.
 #' The draws from `method = "variational"` are from an approximation to the
@@ -122,7 +122,8 @@ check_log_mll <- function(x, arg, call = rlang::caller_env()) {
 
 # Get a stanfit object that can be used to evaluate the log density of a model.
 # The pointer to the compiled model is lost when a stanfit is saved, and
-# cmdstanr and stanli models never have one, so in those cases we create an empty stanfit.
+# cmdstanr and stanli models never have one, so in those cases we create an
+# empty stanfit.
 rstan_log_density <- function(x) {
   is_rstan <- S7::S7_inherits(x@backend, rstan)
   if (is_rstan && valid_stanfit(x@model)) {

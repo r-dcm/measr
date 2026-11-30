@@ -30,9 +30,9 @@ backend (i.e., \code{{rstan}}, \code{{cmdstanr}}, or \code{{stanli}}) using
 \details{
 The bridge sampler evaluates the log density of the model using \code{{rstan}}. If
 a compiled \code{{rstan}} model is not available (i.e., the model was estimated
-with \code{backend = "cmdstanr"} or \code{backend = "stanli"}), the model is compiled when \code{log_mll()} is
-called. A model estimated with \code{{rstan}} in a previous \emph{R} session is
-restored from the saved model object.
+with \code{backend = "cmdstanr"} or \code{backend = "stanli"}), the model is compiled
+when \code{log_mll()} is called. A model estimated with \code{{rstan}} in a previous
+\emph{R} session is restored from the saved model object.
 
 Bridge sampling assumes that the draws come from the posterior distribution.
 The draws from \code{method = "variational"} are from an approximation to the
