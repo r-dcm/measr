@@ -31,3 +31,35 @@ eval_silent <- function(expr) {
 measr_examples <- function() {
   interactive() || identical(Sys.getenv("IN_PKGDOWN"), "true")
 }
+
+#' Check that stanli and its runtime are installed
+#'
+#' @param call The execution environment to use in error messages.
+#'
+#' @return `TRUE`, invisibly, if stanli is available. Otherwise an error.
+#'
+#' @noRd
+check_stanli <- function(call = rlang::caller_env()) {
+  rlang::check_installed(
+    "stanli",
+    reason = "to use `backend = \"stanli\"`.",
+    call = call
+  )
+
+  if (!stanli_runtime_available()) {
+    cli::cli_abort(
+      c(
+        "The stanli runtime library is not installed.",
+        i = "Install it with {.run stanli::stanli_install()}."
+      ),
+      call = call
+    )
+  }
+
+  invisible(TRUE)
+}
+
+# Wrapped so tests can mock a missing runtime.
+stanli_runtime_available <- function() {
+  stanli::stanli_available()
+}
