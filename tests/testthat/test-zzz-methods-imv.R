@@ -233,3 +233,96 @@ test_that("k-fold predictions refit the model to each fold", {
   expect_gt(cor(preds$prob, loro$prob), 0.7)
   expect_false(isTRUE(all.equal(preds$prob, loro$prob)))
 })
+
+# imv --------------------------------------------------------------------------
+out <- capture.output(
+  suppressMessages(
+    dino_on_dina <- dcm_estimate(
+      dino_spec,
+      data = dina_data,
+      identifier = "resp_id",
+      method = "optim",
+      backend = "rstan",
+      seed = 63277,
+      precompiled = stanmodels$test_dina
+    )
+  )
+)
+
+test_that("imv compares models to each other and to item p-values", {
+  res <- imv(rstn_dina, dino_on_dina)
+  expect_s3_class(res, "tbl_df")
+  expect_named(res, c("baseline", "enhanced", "imv"))
+  expect_equal(res$baseline, c("item", "item", "rstn_dina"))
+  expect_equal(res$enhanced, c("rstn_dina", "dino_on_dina", "dino_on_dina"))
+
+  # data was generated from the dina model
+  expect_true(all(res$imv[1:2] > 0))
+  expect_lt(res$imv[3], 0)
+
+  # values match a manual calculation
+  dina_preds <- imv_predictions(rstn_dina, cv = "loro")
+  dino_preds <- imv_predictions(dino_on_dina, cv = "loro")
+  expect_equal(
+    res$imv,
+    c(
+      imv_value(dina_preds$score, dina_preds$item_prob, dina_preds$prob),
+      imv_value(dina_preds$score, dina_preds$item_prob, dino_preds$prob),
+      imv_value(dina_preds$score, dina_preds$prob, dino_preds$prob)
+    )
+  )
+
+  # order matters
+  swap <- imv(dino_on_dina, rstn_dina, null_model = NULL)
+  expect_equal(nrow(swap), 1)
+  expect_equal(swap$baseline, "dino_on_dina")
+  expect_gt(swap$imv, 0)
+  expect_false(isTRUE(all.equal(swap$imv, -res$imv[3])))
+
+  # a single model is compared to item p-values
+  single <- imv(rstn_dina, model_names = "dina")
+  expect_equal(single$enhanced, "dina")
+  expect_equal(single$imv, res$imv[1])
+})
+
+test_that("imv works with k-fold cross-validation", {
+  res <- imv(
+    rstn_dina,
+    dino_on_dina,
+    cv = "kfold",
+    folds = 2,
+    seed = 1,
+    model_names = c("dina", "dino"),
+    refit_args = list(precompiled = stanmodels$test_dina)
+  )
+  expect_named(res, c("baseline", "enhanced", "imv", "imv_sd"))
+  expect_equal(res$baseline, c("item", "item", "dina"))
+  expect_gt(res$imv[1], 0)
+  expect_lt(res$imv[3], 0)
+  expect_true(all(res$imv_sd >= 0))
+})
+
+test_that("imv works with new data", {
+  res <- imv(
+    rstn_dina,
+    dino_on_dina,
+    newdata = dina_data[1:100, ],
+    identifier = "resp_id"
+  )
+  expect_named(res, c("baseline", "enhanced", "imv"))
+  expect_equal(nrow(res), 3)
+  expect_true(all(is.finite(res$imv)))
+})
+
+test_that("imv errors are informative", {
+  expect_snapshot(error = TRUE, {
+    imv(rstn_dina, rstn_dino)
+    imv(rstn_dina, null_model = NULL)
+    imv(rstn_dina, dino_on_dina, model_names = "dina")
+    imv(rstn_dina, "dino")
+    imv(rstn_dina, newdata = dina_data, cv = "kfold")
+    imv(rstn_dina, null_model = "overall")
+    imv(rstn_dina, cv = "kfold", folds = 1)
+    imv(rstn_dina, cv = "kfold", refit_args = list(1))
+  })
+})
