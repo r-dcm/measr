@@ -119,18 +119,12 @@ S7::method(extract_stan_draws, list(stanli, stanmethod)) <-
 
 
 # utilities --------------------------------------------------------------------
-constrain_01 <- function(x) {
-  max(min(x, 0.99999), 0.00001)
-}
-
+# Keep the `pi` draws within [0.00001, 0.99999].
 constrain_pi <- function(draw_array, vars) {
+  pi_draws <- unclass(posterior::subset_draws(draw_array, variable = "pi"))
+
   posterior::bind_draws(
     posterior::subset_draws(draw_array, variable = setdiff(vars, "pi")),
-    apply(
-      posterior::subset_draws(draw_array, variable = "pi"),
-      c(1, 2, 3),
-      constrain_01
-    ) |>
-      posterior::as_draws_array()
+    posterior::as_draws_array(pmin(pmax(pi_draws, 0.00001), 0.99999))
   )
 }

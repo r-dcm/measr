@@ -231,25 +231,19 @@ S7::method(fit_ppmc, measrdcm) <- function(
     sample(seq_len(total_draws), size = ndraws)
   }
 
-  stan_data <- stan_data(x)
   stan_draws <- get_draws(x, vars = c("log_Vc", "pi")) |>
     posterior::merge_chains() |>
     posterior::subset_draws(draw = keep_draws)
-  stan_args <- default_stan_args(x@backend, gqs(), draws = stan_draws)
-  stan_args$data <- stan_data
-  precomp <- if (need_probs) stanmodels$gqs_ppmc_probs else stanmodels$gqs_ppmc
-
-  stan_function_call <- stan_call(
-    backend = x@backend,
-    method = gqs(),
-    code = dcmstan::stan_code(
-      dcmstan::generated_quantities(ppmc = TRUE, probabilities = need_probs)
-    ),
-    args = stan_args,
-    precompiled = precomp
-  )
-  out <- capture.output( # nolint
-    mod <- do.call(stan_function_call$call_function, stan_function_call$args)
+  mod <- run_gqs(
+    x,
+    draws = stan_draws,
+    data = stan_data(x),
+    quantities = list(ppmc = TRUE, probabilities = need_probs),
+    precompiled = if (need_probs) {
+      stanmodels$gqs_ppmc_probs
+    } else {
+      stanmodels$gqs_ppmc
+    }
   )
 
   post_data <- extract_stan_draws(
@@ -351,9 +345,7 @@ ppmc_raw_score <- function(spec, obs, post, probs, return_draws, ...) {
 
   exp_raw_scores <- raw_score_post |>
     dplyr::summarize(exp_resp = mean(.data$n), .by = "raw_score") |>
-    dplyr::mutate(
-      exp_resp = sapply(.data$exp_resp, function(.x) max(.x, 0.0001))
-    )
+    dplyr::mutate(exp_resp = pmax(.data$exp_resp, 0.0001))
 
   chisq_ppmc <- raw_score_post |>
     dplyr::left_join(

@@ -280,13 +280,13 @@ S7::method(qmatrix_validation, measrdcm) <- function(
     dplyr::mutate(
       original_specification = vapply(
         X = .data$original_specification,
-        FUN = \(dat) paste0("[", paste(dat[1, ], collapse = ", "), "]"),
+        FUN = \(dat) format_profiles(dat[1, ], sep = ", "),
         FUN.VALUE = character(1),
         USE.NAMES = FALSE
       ),
       empirical_specification = vapply(
         X = .data$empirical_specification,
-        FUN = \(dat) paste0("[", paste(dat[1, ], collapse = ", "), "]"),
+        FUN = \(dat) format_profiles(dat[1, ], sep = ", "),
         FUN.VALUE = character(1),
         USE.NAMES = FALSE
       ),

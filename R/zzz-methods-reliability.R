@@ -115,58 +115,6 @@ S7::method(reliability, measrdcm) <- function(
   # coerce model into a list of values required for reliability -----
   obj <- reli_list(model = x, threshold = threshold)
 
-  tbl <- obj$acc
-  acc <- apply(tbl, 3, function(m) {
-    sum(diag(m)) / sum(m)
-  })
-  tp_a <- apply(tbl, 3, function(m) {
-    m[2, 2] / (sum(m[, 2]))
-  })
-  tn_a <- apply(tbl, 3, function(m) {
-    m[1, 1] / sum(m[, 1])
-  })
-  youden_a <- tp_a + tn_a - 1
-  mx <- apply(tbl, 3, function(m) {
-    max(apply(m / sum(m), 2, sum))
-  })
-  lambda_a <- (acc - mx) / (1 - mx)
-  # for accuracy, the tetrachoric correlation is squared (Johnson & Sinharay,
-  # 2018, p. 644)
-  tetra_a <- apply(tbl, 3, function(m) {
-    psych::tetrachoric(m)$rho^2
-  })
-  kappa_a <- apply(tbl, 3, cohens_kappa)
-
-  tbl <- obj$consist
-
-  consist <- apply(tbl, 3, function(m) {
-    m[m < 1e-10] <- 0
-    sum(diag(m)) / sum(m)
-  })
-  tp_c <- apply(tbl, 3, function(m) {
-    m[m < 1e-10] <- 0
-    m[2, 2] / (sum(m[, 2]))
-  })
-  tn_c <- apply(tbl, 3, function(m) {
-    m[m < 1e-10] <- 0
-    m[1, 1] / sum(m[, 1])
-  })
-  youden_c <- tp_c + tn_c - 1
-  mx <- apply(tbl, 3, function(m) {
-    m[m < 1e-10] <- 0
-    max(apply(m / sum(m), 2, sum))
-  })
-  lambda_c <- (consist - mx) / (1 - mx)
-
-  tetra_c <- apply(tbl, 3, function(m) {
-    m[m < 1e-10] <- 0
-    psych::tetrachoric(m)$rho
-  })
-  kappa_c <- apply(tbl, 3, function(m) {
-    m[m < 1e-10] <- 0
-    cohens_kappa(m)
-  })
-
   all_a <- as.matrix(create_profiles(x@model_spec))
   p_prime <- apply(
     sweep(
@@ -197,69 +145,22 @@ S7::method(reliability, measrdcm) <- function(
     value = "threshold"
   )
 
-  res_map_acc <- tibble::enframe(acc, name = "attribute", value = "acc") |>
+  # for accuracy, the tetrachoric correlation is squared (Johnson & Sinharay,
+  # 2018, p. 644)
+  res_map_acc <- reli_table_stats(obj$acc, square_tetra = TRUE) |>
+    rlang::set_names(c("attribute", "acc", paste0(reli_stat_names, "_a"))) |>
     dplyr::full_join(res_threshold, by = "attribute") |>
-    dplyr::relocate("threshold", .after = "attribute") |>
-    dplyr::full_join(
-      tibble::enframe(lambda_a, name = "attribute", value = "lambda_a"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(kappa_a, name = "attribute", value = "kappa_a"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(youden_a, name = "attribute", value = "youden_a"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(tetra_a, name = "attribute", value = "tetra_a"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(tp_a, name = "attribute", value = "tp_a"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(tn_a, name = "attribute", value = "tn_a"),
-      by = "attribute"
-    ) |>
-    tibble::remove_rownames()
+    dplyr::relocate("threshold", .after = "attribute")
 
   gammak <- rlang::set_names(obj$gamma, att_names)
   pc_prime <- rlang::set_names(pc_prime, att_names)
 
-  res_map_con <- tibble::enframe(
-    consist,
-    name = "attribute",
-    value = "consist"
-  ) |>
+  res_map_con <- reli_table_stats(obj$consist, zero_small = TRUE) |>
+    rlang::set_names(
+      c("attribute", "consist", paste0(reli_stat_names, "_c"))
+    ) |>
     dplyr::full_join(res_threshold, by = "attribute") |>
     dplyr::relocate("threshold", .after = "attribute") |>
-    dplyr::full_join(
-      tibble::enframe(lambda_c, name = "attribute", value = "lambda_c"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(kappa_c, name = "attribute", value = "kappa_c"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(youden_c, name = "attribute", value = "youden_c"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(tetra_c, name = "attribute", value = "tetra_c"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(tp_c, name = "attribute", value = "tp_c"),
-      by = "attribute"
-    ) |>
-    dplyr::full_join(
-      tibble::enframe(tn_c, name = "attribute", value = "tn_c"),
-      by = "attribute"
-    ) |>
     dplyr::full_join(
       tibble::enframe(gammak, name = "attribute", value = "gammak"),
       by = "attribute"

@@ -7,11 +7,8 @@ eval_silent <- function(expr) {
   expr <- substitute(expr)
   envir <- parent.frame()
 
-  try_out <- try(utils::capture.output(
-    out <- eval(expr, envir),
-    type = "message"
-  ))
-  if (methods::is(try_out, "try-error")) {
+  out <- try(withr::with_message_sink(nullfile(), eval(expr, envir)))
+  if (inherits(out, "try-error")) {
     # try again without suppressing error messages
     out <- eval(expr, envir)
   }

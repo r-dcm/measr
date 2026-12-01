@@ -136,8 +136,9 @@ rstan_log_density <- function(x) {
     stan_model(rstan(), code = x@stancode)
   }
 
-  out <- utils::capture.output( # nolint
-    log_density <- suppressMessages(
+  withr::with_output_sink(
+    nullfile(),
+    suppressMessages(
       rstan::sampling(
         compiled_model,
         data = estimation_data(x),
@@ -146,7 +147,6 @@ rstan_log_density <- function(x) {
       )
     )
   )
-  log_density
 }
 
 # Recreate the data list used to estimate the model. The `stan_data()` method

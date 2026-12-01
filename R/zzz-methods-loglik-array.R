@@ -33,20 +33,12 @@ loglik_array <- S7::new_generic("loglik_array", "model")
 
 
 S7::method(loglik_array, measrdcm) <- function(model) {
-  stan_data <- stan_data(model)
-  stan_draws <- get_draws(model, vars = c("log_Vc", "pi"))
-  stan_args <- default_stan_args(model@backend, gqs(), draws = stan_draws)
-  stan_args$data <- stan_data
-
-  stan_function_call <- stan_call(
-    backend = model@backend,
-    method = gqs(),
-    code = dcmstan::stan_code(dcmstan::generated_quantities(loglik = TRUE)),
-    args = stan_args,
+  mod <- run_gqs(
+    model,
+    draws = get_draws(model, vars = c("log_Vc", "pi")),
+    data = stan_data(model),
+    quantities = list(loglik = TRUE),
     precompiled = stanmodels$gqs_loglik
-  )
-  out <- capture.output( #nolint
-    mod <- do.call(stan_function_call$call_function, stan_function_call$args)
   )
 
   extract_stan_draws(

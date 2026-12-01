@@ -200,6 +200,39 @@ create_reli_list <- function(
   return(ret_list)
 }
 
+# Classification statistics for each attribute
+#
+# `tbl` is a 2 x 2 x attribute array of joint classification probabilities.
+# Returns a tibble with one row per attribute: the agreement rate, followed by
+# the statistics in `reli_stat_names`. When `zero_small` is `TRUE`, cells below
+# 1e-10 are set to 0 first. When `square_tetra` is `TRUE`, the tetrachoric
+# correlation is squared.
+reli_stat_names <- c("lambda", "kappa", "youden", "tetra", "tp", "tn")
+
+reli_table_stats <- function(tbl, zero_small = FALSE, square_tetra = FALSE) {
+  stats <- apply(tbl, 3, function(m) {
+    if (zero_small) {
+      m[m < 1e-10] <- 0
+    }
+    agreement <- sum(diag(m)) / sum(m)
+    tp <- m[2, 2] / sum(m[, 2])
+    tn <- m[1, 1] / sum(m[, 1])
+    mx <- max(apply(m / sum(m), 2, sum))
+    tetra <- psych::tetrachoric(m)$rho
+    c(
+      agreement = agreement,
+      lambda = (agreement - mx) / (1 - mx),
+      kappa = cohens_kappa(m),
+      youden = tp + tn - 1,
+      tetra = if (square_tetra) tetra^2 else tetra,
+      tp = tp,
+      tn = tn
+    )
+  })
+
+  tibble::as_tibble(t(stats), rownames = "attribute")
+}
+
 # Johnson & Sinharay (2018, Eq. 30)
 cohens_kappa <- function(m) {
   m <- m / sum(m)
