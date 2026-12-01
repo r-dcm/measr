@@ -69,6 +69,7 @@ reference:
   - loglik_array
   - log_mll
   - bayes_factor
+  - imv
 
 - subtitle: Add evaluations to model objects
   desc: >

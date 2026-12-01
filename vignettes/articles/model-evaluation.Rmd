@@ -207,6 +207,34 @@ For example, because the absolute value of the `elpd_diff` is greater than `r gl
 This is our expected outcome in this case, given the data generation process and the results of the absolute model fit analysis.
 If the difference were less than 2.5 standard errors, we would conclude that the models fit equally well.
 
+Information criteria are useful for deciding *which* model fits better, but their values depend on the sample size, making it difficult to describe *how much* better one model is than another.
+The InterModel Vigorish [IMV; @imv-irt; @imv] is an alternative relative fit index that quantifies the improvement in the prediction of item responses offered by one model over another.
+The IMV translates the predictions from each model into the weight of a coin with an equivalent level of uncertainty, and describes the difference between models as the expected winnings (per dollar wagered) of a bet placed with knowledge of the more accurate coin.
+Because the IMV is the expected value of a bet, values are comparable across models and data sets.
+
+We calculate the IMV using `imv()`.
+The first model is the baseline model, and positive values indicate that later models improve upon the predictions of earlier models.
+By default, each model is also compared to a naive baseline that predicts each response from the proportion of correct responses to the item (i.e., the item *p*-value).
+To avoid favoring more complex models, the IMV uses out-of-sample predictions.
+By default, each response is predicted using the item parameters and the respondent's class probabilities based on all of their *other* responses.
+
+```{r imv}
+imv(dina, lcdm)
+```
+
+Both models improve upon predictions from the item *p*-values, and the LCDM provides better predictions than the DINA model.
+For context, @imv-irt found that, for item response theory models, predictions from a 2-parameter logistic model improved upon a 1-parameter logistic model with an IMV of about 0.01.
+
+The most rigorous approach is *k*-fold cross-validation [@imv-irt], where responses are divided into folds, each model is refit to all but one fold, and the responses in the remaining fold are predicted.
+This requires estimating each model once for every fold, so the out-of-sample predictions can be saved to the model objects with `add_criterion()` and reused in later comparisons.
+
+```{r imv-kfold, eval = FALSE}
+lcdm <- add_criterion(lcdm, criterion = "imv", cv = "kfold", seed = 1213)
+dina <- add_criterion(dina, criterion = "imv", cv = "kfold", seed = 1213)
+
+imv(dina, lcdm, cv = "kfold")
+```
+
 ### Reliability
 
 We can also evaluate DCMs through their reliability.

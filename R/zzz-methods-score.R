@@ -109,20 +109,11 @@ S7::method(score, measrdcm) <-
     }
 
     if (!is.null(newdata)) {
-      check_string(identifier, allow_null = TRUE)
-      missing <- rdcmchecks::check_missing(missing)
-      clean_data <- rdcmchecks::clean_data(
-        newdata,
-        identifier = identifier,
+      clean_data <- clean_newdata(
+        x,
+        newdata = newdata,
         missing = missing,
-        cleaned_qmatrix = list(
-          clean_qmatrix = x@model_spec@qmatrix,
-          attribute_names = x@model_spec@qmatrix_meta$attribute_names,
-          item_identifier = x@model_spec@qmatrix_meta$item_identifier,
-          item_names = x@model_spec@qmatrix_meta$item_names
-        ),
-        valid_names = x@data$item_names,
-        arg_qmatrix = "x"
+        identifier = identifier
       )
     } else {
       clean_data <- x@data

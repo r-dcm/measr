@@ -414,29 +414,14 @@ S7::method(bayes_factor, measrdcm) <- function(
   model_names = NULL,
   prior_prob = seq(.02, .98, by = .02)
 ) {
-  dots <- rlang::dots_list(..., .named = TRUE)
-  dots_check <- vapply(dots, S7::S7_inherits, logical(1), class = measrdcm)
-  if (!all(dots_check)) {
-    msg <- paste(
-      "{.arg {cli::cli_vec(names(dots)[!dots_check])}} must",
-      "{?be a/be a/all be} {.cls measrdcm} object{?s}"
-    )
-    cli::cli_abort(msg)
-  }
-  all_models <- c(list(x), dots)
-
-  if (is.null(model_names)) {
-    model_names <- c(rlang::caller_arg(x), names(dots))
-  } else if (length(model_names) != length(all_models)) {
-    rdcmchecks::abort_bad_argument(
-      arg = "model_names",
-      must = glue::glue(
-        "be of length {length(all_models)}, ",
-        "the same as the number of models provided"
-      ),
-      not = length(model_names)
-    )
-  }
+  models <- collect_models(
+    x,
+    ...,
+    model_names = model_names,
+    x_arg = rlang::caller_arg(x)
+  )
+  all_models <- models$models
+  model_names <- models$model_names
 
   for (i in seq_along(all_models)) {
     check_log_mll(all_models[[i]], arg = model_names[i])
