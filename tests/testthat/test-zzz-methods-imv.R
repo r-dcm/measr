@@ -2,9 +2,46 @@
 test_that("imv matches the reference toy example", {
   # toy example from Domingue et al. (2025), Supporting Information S1-II.1
   x <- c(
-    0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 1,
-    0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1
+    0,
+    0,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
   )
   p0 <- rep(0.55, 40)
   p1 <- c(rep(0.5, 20), rep(0.9, 20))
@@ -157,8 +194,11 @@ test_that("folds are repaired for sparse respondents and items", {
   # respondent with a single response, and an item with only 2 responses
   sparse <- clean[!(clean$resp_id == "1" & clean$item_id != "item_1"), ]
   keep_item <- which(sparse$item_id == "item_20")[1:2]
-  sparse <- sparse[sparse$item_id != "item_20" | seq_len(nrow(sparse)) %in%
-    keep_item, ]
+  sparse <- sparse[
+    sparse$item_id != "item_20" |
+      seq_len(nrow(sparse)) %in%
+        keep_item,
+  ]
 
   for (seed in 1:10) {
     fold <- suppressMessages(imv_folds(sparse, k = 3, seed = seed))
@@ -177,8 +217,10 @@ test_that("folds are repaired for sparse respondents and items", {
   expect_identical(fold, c(1L, 2L, 1L, 2L, 1L, 2L, NA, NA))
 
   # items need at least 2 responses
-  too_sparse <- sparse[!(sparse$item_id == "item_20") |
-    seq_len(nrow(sparse)) == keep_item[1], ]
+  too_sparse <- sparse[
+    !(sparse$item_id == "item_20") |
+      seq_len(nrow(sparse)) == keep_item[1],
+  ]
   expect_snapshot(error = TRUE, imv_folds(too_sparse, k = 3, seed = 1))
 })
 

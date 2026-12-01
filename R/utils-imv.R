@@ -66,7 +66,8 @@ predict_responses <- function(pi, log_vc, cond, target = NULL, num_resp) {
   log_1m_pi <- log(1 - pi)
 
   # log-likelihood of each conditioning response in each class
-  cond_ll <- log_pi[cond$item, , drop = FALSE] * cond$score +
+  cond_ll <- log_pi[cond$item, , drop = FALSE] *
+    cond$score +
     log_1m_pi[cond$item, , drop = FALSE] * (1 - cond$score)
 
   # log joint probability of each respondent's responses in each class
@@ -471,8 +472,15 @@ check_refit_args <- function(refit_args, call = rlang::caller_env()) {
   }
 
   reserved <- c(
-    "dcm_spec", "data", "missing", "identifier", "method", "backend",
-    "file", "file_refit", "seed"
+    "dcm_spec",
+    "data",
+    "missing",
+    "identifier",
+    "method",
+    "backend",
+    "file",
+    "file_refit",
+    "seed"
   )
   bad_args <- intersect(names(refit_args), reserved)
   if (length(bad_args)) {
