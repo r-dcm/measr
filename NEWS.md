@@ -1,5 +1,12 @@
 # measr (development version)
 
+* New `imv()` calculates the InterModel Vigorish (IMV; Domingue et al., 2024,
+  2025) for comparing the predictive accuracy of models (#79). Models are
+  compared to each other and to item p-values using out-of-sample predictions
+  from leave-one-response-out, k-fold cross-validation (stratified by
+  respondent and item), or new respondents. Predictions can be stored with
+  `add_criterion(criterion = "imv")` and are reused in later comparisons.
+
 * Models can now be estimated with the stanli package, a *Stan* interpreter
   that does not require a C++ toolchain, using `backend = "stanli"` in
   `dcm_estimate()` (#92). All estimation methods are supported, and all
