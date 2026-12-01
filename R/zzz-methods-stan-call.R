@@ -191,3 +191,28 @@ S7::method(stan_call, list(stanli, stanmethod)) <-
 
     list(call_function = fit_func, args = run_args)
   }
+
+
+# generated quantities ---------------------------------------------------------
+# Run the generated quantities for an estimated model.
+#
+# `quantities` is a list of arguments for `dcmstan::generated_quantities()`, and
+# `precompiled` is the matching precompiled rstan model (`stanmodels$gqs_*`).
+run_gqs <- function(model, draws, data, quantities, precompiled = NULL) {
+  stan_args <- default_stan_args(model@backend, gqs(), draws = draws)
+  stan_args$data <- data
+
+  stan_function_call <- stan_call(
+    backend = model@backend,
+    method = gqs(),
+    code = dcmstan::stan_code(
+      do.call(dcmstan::generated_quantities, quantities)
+    ),
+    args = stan_args,
+    precompiled = precompiled
+  )
+  withr::with_output_sink(
+    nullfile(),
+    do.call(stan_function_call$call_function, stan_function_call$args)
+  )
+}

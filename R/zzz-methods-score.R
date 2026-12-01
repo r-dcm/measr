@@ -129,23 +129,12 @@ S7::method(score, measrdcm) <-
     }
 
     # run generated quantities -------------------------------------------------
-    stan_data <- stan_data(x, clean_data = clean_data)
-    stan_draws <- get_draws(x, vars = c("log_Vc", "pi"))
-    stan_args <- default_stan_args(x@backend, gqs(), draws = stan_draws)
-    stan_args$data <- stan_data
-
-    stan_function_call <- stan_call(
-      backend = x@backend,
-      method = gqs(),
-      code = dcmstan::stan_code(
-        dcmstan::generated_quantities(probabilities = TRUE)
-      ),
-      args = stan_args,
+    mod <- run_gqs(
+      x,
+      draws = get_draws(x, vars = c("log_Vc", "pi")),
+      data = stan_data(x, clean_data = clean_data),
+      quantities = list(probabilities = TRUE),
       precompiled = stanmodels$gqs_probs
-    )
-    mod <- withr::with_output_sink(
-      nullfile(),
-      do.call(stan_function_call$call_function, stan_function_call$args)
     )
 
     # get mastery information --------------------------------------------------

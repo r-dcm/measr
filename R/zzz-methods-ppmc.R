@@ -231,26 +231,19 @@ S7::method(fit_ppmc, measrdcm) <- function(
     sample(seq_len(total_draws), size = ndraws)
   }
 
-  stan_data <- stan_data(x)
   stan_draws <- get_draws(x, vars = c("log_Vc", "pi")) |>
     posterior::merge_chains() |>
     posterior::subset_draws(draw = keep_draws)
-  stan_args <- default_stan_args(x@backend, gqs(), draws = stan_draws)
-  stan_args$data <- stan_data
-  precomp <- if (need_probs) stanmodels$gqs_ppmc_probs else stanmodels$gqs_ppmc
-
-  stan_function_call <- stan_call(
-    backend = x@backend,
-    method = gqs(),
-    code = dcmstan::stan_code(
-      dcmstan::generated_quantities(ppmc = TRUE, probabilities = need_probs)
-    ),
-    args = stan_args,
-    precompiled = precomp
-  )
-  mod <- withr::with_output_sink(
-    nullfile(),
-    do.call(stan_function_call$call_function, stan_function_call$args)
+  mod <- run_gqs(
+    x,
+    draws = stan_draws,
+    data = stan_data(x),
+    quantities = list(ppmc = TRUE, probabilities = need_probs),
+    precompiled = if (need_probs) {
+      stanmodels$gqs_ppmc_probs
+    } else {
+      stanmodels$gqs_ppmc
+    }
   )
 
   post_data <- extract_stan_draws(
