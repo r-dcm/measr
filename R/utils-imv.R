@@ -256,8 +256,9 @@ imv_refit <- function(model, train_data, resp_identifier, ...) {
   stan_args$file <- NULL
   stan_args$file_refit <- NULL
 
-  out <- utils::capture.output( # nolint
-    fit <- suppressMessages(
+  withr::with_output_sink(
+    nullfile(),
+    suppressMessages(
       do.call(
         dcm_estimate,
         c(
@@ -274,8 +275,6 @@ imv_refit <- function(model, train_data, resp_identifier, ...) {
       )
     )
   )
-
-  fit
 }
 
 imv_draw_predictions <- function(model, ndraws, ...) {
