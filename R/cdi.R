@@ -170,43 +170,15 @@ profile_hamming <- function(profiles) {
     profile_2 = seq_len(nrow(profiles))
   )
 
-  hamming <- mapply(
-    hamming_distance,
-    profile_combos$profile_1,
-    profile_combos$profile_2,
-    MoreArgs = list(profiles = profiles),
-    SIMPLIFY = FALSE,
-    USE.NAMES = FALSE
-  ) |>
-    dplyr::bind_rows()
+  # one row per pair of profiles, with one column per attribute
+  prof_mat <- as.matrix(profiles)
+  mismatch <- prof_mat[profile_combos$profile_1, , drop = FALSE] !=
+    prof_mat[profile_combos$profile_2, , drop = FALSE]
+  rownames(mismatch) <- NULL
 
-  dplyr::bind_cols(profile_combos, hamming)
-}
-
-hamming_distance <- function(prof1, prof2, profiles) {
-  pattern1 <- profiles[prof1, ]
-  pattern2 <- profiles[prof2, ]
-
-  pattern1 |>
-    tidyr::pivot_longer(
-      cols = dplyr::everything(),
-      names_to = "att",
-      values_to = "patt1"
-    ) |>
-    dplyr::left_join(
-      tidyr::pivot_longer(
-        pattern2,
-        cols = dplyr::everything(),
-        names_to = "att",
-        values_to = "patt2"
-      ),
-      by = "att",
-      relationship = "one-to-one"
-    ) |>
-    dplyr::mutate(
-      mismatch = .data$patt1 != .data$patt2,
-      hamming = sum(.data$mismatch)
-    ) |>
-    dplyr::select("att", "mismatch", "hamming") |>
-    tidyr::pivot_wider(names_from = "att", values_from = "mismatch")
+  dplyr::bind_cols(
+    profile_combos,
+    hamming = as.integer(rowSums(mismatch)),
+    tibble::as_tibble(mismatch)
+  )
 }
