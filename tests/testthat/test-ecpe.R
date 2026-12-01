@@ -21,7 +21,8 @@ if (!identical(Sys.getenv("NOT_CRAN"), "true")) {
         identifier = "resp_id",
         missing = NA,
         method = "optim",
-        backend = "cmdstanr"
+        backend = "cmdstanr",
+        seed = 63277
       )
     )
   )
