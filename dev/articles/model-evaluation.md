@@ -299,6 +299,64 @@ data generation process and the results of the absolute model fit
 analysis. If the difference were less than 2.5 standard errors, we would
 conclude that the models fit equally well.
 
+Information criteria are useful for deciding *which* model fits better,
+but their values depend on the sample size, making it difficult to
+describe *how much* better one model is than another. The InterModel
+Vigorish \[IMV; Domingue et al. ([2024](#ref-imv-irt)); Domingue et al.
+([2025](#ref-imv))\] is an alternative relative fit index that
+quantifies the improvement in the prediction of item responses offered
+by one model over another. The IMV translates the predictions from each
+model into the weight of a coin with an equivalent level of uncertainty,
+and describes the difference between models as the expected winnings
+(per dollar wagered) of a bet placed with knowledge of the more accurate
+coin. Because the IMV is the expected value of a bet, values are
+comparable across models and data sets.
+
+We calculate the IMV using
+[`imv()`](https://measr.r-dcm.org/dev/reference/imv.md). The first model
+is the baseline model, and positive values indicate that later models
+improve upon the predictions of earlier models. By default, each model
+is also compared to a naive baseline that predicts each response from
+the proportion of correct responses to the item (i.e., the item
+*p*-value). To avoid favoring more complex models, the IMV uses
+out-of-sample predictions. By default, each response is predicted using
+the item parameters and the respondent’s class probabilities based on
+all of their *other* responses.
+
+``` r
+
+imv(dina, lcdm)
+#> # A tibble: 3 × 3
+#>   baseline enhanced    imv
+#>   <chr>    <chr>     <dbl>
+#> 1 item     dina     0.257 
+#> 2 item     lcdm     0.305 
+#> 3 dina     lcdm     0.0378
+```
+
+Both models improve upon predictions from the item *p*-values, and the
+LCDM provides better predictions than the DINA model. For context,
+Domingue et al. ([2024](#ref-imv-irt)) found that, for item response
+theory models, predictions from a 2-parameter logistic model improved
+upon a 1-parameter logistic model with an IMV of about 0.01.
+
+The most rigorous approach is *k*-fold cross-validation ([Domingue et
+al., 2024](#ref-imv-irt)), where responses are divided into folds, each
+model is refit to all but one fold, and the responses in the remaining
+fold are predicted. This requires estimating each model once for every
+fold, so the out-of-sample predictions can be saved to the model objects
+with
+[`add_criterion()`](https://measr.r-dcm.org/dev/reference/model_evaluation.md)
+and reused in later comparisons.
+
+``` r
+
+lcdm <- add_criterion(lcdm, criterion = "imv", cv = "kfold", seed = 1213)
+dina <- add_criterion(dina, criterion = "imv", cv = "kfold", seed = 1213)
+
+imv(dina, lcdm, cv = "kfold")
+```
+
 ### Reliability
 
 We can also evaluate DCMs through their reliability. That is, it’s
@@ -526,6 +584,18 @@ of Educational Measurement*, *49*(1), 19–38.
 de la Torre, J., & Douglas, J. A. (2004). Higher-order latent trait
 models for cognitive diagnosis. *Psychometrika*, *69*(3), 333–353.
 <https://doi.org/10.1007/BF02295640>
+
+Domingue, B. W., Kanopka, K., Kapoor, R., Pohl, S., Chalmers, R. P.,
+Rahal, C., & Rhemtulla, M. (2024). The InterModel Vigorish as a lens for
+understanding (and quantifying) the value of item response models for
+dichotomously coded items. *Psychometrika*, *89*(3), 1034–1054.
+<https://doi.org/10.1007/s11336-024-09977-2>
+
+Domingue, B. W., Rahal, C., Faul, J., Freese, J., Kanopka, K., Rigos,
+A., Stenhaug, B., & Tripathi, A. S. (2025). The InterModel Vigorish
+(IMV) as a flexible and portable approach for quantifying predictive
+accuracy with binary outcomes. *PLOS ONE*, *20*(3), e0316491.
+<https://doi.org/10.1371/journal.pone.0316491>
 
 Hansen, M., Cai, L., Monroe, S., & Li, Z. (2016). Limited-information
 goodness-of-fit testing of diagnostic classification item response

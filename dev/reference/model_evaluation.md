@@ -11,11 +11,15 @@ not need to be repeated. See Details for specifics.
 ``` r
 add_criterion(
   x,
-  criterion = c("loo", "waic", "log_mll", "aic", "bic"),
+  criterion = c("loo", "waic", "log_mll", "aic", "bic", "imv"),
   overwrite = FALSE,
   save = TRUE,
   ...,
-  r_eff = NA
+  r_eff = NA,
+  cv = c("loro", "kfold"),
+  folds = 5,
+  seed = NULL,
+  refit_args = list()
 )
 
 add_reliability(x, overwrite = FALSE, save = TRUE, ...)
@@ -51,7 +55,7 @@ add_respondent_estimates(
   A vector of information criteria to calculate and add to the model
   object. Must be `"loo"`, `"waic"`, or `"log_mll"` for models estimated
   with MCMC, or `"aic"` or `"bic"` for models estimated with the
-  optimizer.
+  optimizer. `"imv"` is available for all models.
 
 - overwrite:
 
@@ -101,6 +105,35 @@ add_respondent_estimates(
   observations. The default value is 1. See the
   [`relative_eff()`](https://mc-stan.org/loo/reference/relative_eff.html)
   helper functions for help computing `r_eff`.
+
+- cv:
+
+  The cross-validation strategy used to generate out-of-sample
+  predictions when `newdata` is not supplied. Options are `"loro"` (the
+  default) for leave-one-response-out predictions or `"kfold"` for
+  k-fold cross-validation. See Details.
+
+- folds:
+
+  The number of folds to use when `cv = "kfold"`.
+
+- seed:
+
+  The seed used to assign responses to folds and to refit models when
+  `cv = "kfold"`. If `NULL` (the default), the seed from any k-fold
+  predictions already stored in the models with `add_criterion()` is
+  used. Otherwise a random seed is used.
+
+- refit_args:
+
+  A list of additional arguments passed to
+  [`dcm_estimate()`](https://measr.r-dcm.org/dev/reference/dcm_estimate.md)
+  (and on to *Stan*) when models are refit for `cv = "kfold"` (e.g.,
+  `list(iter = 1000, chains = 2)`). Models are refit with the same
+  specification, method, and backend as the original model, using the
+  defaults of
+  [`dcm_estimate()`](https://measr.r-dcm.org/dev/reference/dcm_estimate.md)
+  for any arguments not specified.
 
 - method:
 
@@ -165,7 +198,19 @@ calculate the log marginal likelihood, which is used for calculating
 Bayes factors. For models estimated with the optimizer, this wraps
 [`aic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) or
 [`bic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) to estimate
-the AIC (Akaike, 1973) or BIC (Schwarz, 1978), respectively.
+the AIC (Akaike, 1973) or BIC (Schwarz, 1978), respectively. For all
+models, `criterion = "imv"` calculates and stores the out-of-sample
+predictions used by
+[`imv()`](https://measr.r-dcm.org/dev/reference/imv.md) to calculate the
+InterModel Vigorish (Domingue et al., 2024, 2025), using the
+cross-validation strategy specified by `cv`, `folds`, and `seed`.
+Storing the predictions is especially useful for `cv = "kfold"`, which
+requires refitting the model for each fold. When
+[`imv()`](https://measr.r-dcm.org/dev/reference/imv.md) is called with
+matching settings, the stored predictions are used instead of being
+recalculated. If `cv = "kfold"` and `seed` is `NULL`, a random seed is
+generated and stored so that other models can be compared using the same
+folds.
 
 For `add_reliability()`, reliability information is added to the
 `@reliability` element of the fitted model. Pattern level reliability is
@@ -187,6 +232,18 @@ Cui, Y., Gierl, M. J., & Chang, H.-H. (2012). Estimating classification
 consistency and accuracy for cognitive diagnostic assessment. *Journal
 of Educational Measurement, 49*(1), 19-38.
 [doi:10.1111/j.1745-3984.2011.00158.x](https://doi.org/10.1111/j.1745-3984.2011.00158.x)
+
+Domingue, B. W., Kanopka, K., Kapoor, R., Pohl, S., Chalmers, R. P.,
+Rahal, C., & Rhemtulla, M. (2024). The InterModel Vigorish as a lens for
+understanding (and quantifying) the value of item response models for
+dichotomously coded items. *Psychometrika, 89*(3), 1034-1054.
+[doi:10.1007/s11336-024-09977-2](https://doi.org/10.1007/s11336-024-09977-2)
+
+Domingue, B. W., Rahal, C., Faul, J., Freese, J., Kanopka, K., Rigos,
+A., Stenhaug, B., & Tripathi, A. S. (2025). The InterModel Vigorish
+(IMV) as a flexible and portable approach for quantifying predictive
+accuracy with binary outcomes. *PLOS ONE, 20*(3), e0316491.
+[doi:10.1371/journal.pone.0316491](https://doi.org/10.1371/journal.pone.0316491)
 
 Hansen, M., Cai, L., Monroe, S., & Li, Z. (2016). Limited-information
 goodness-of-fit testing of diagnostic classification item response

@@ -68,11 +68,15 @@ repeated. See Details for specifics.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">add_criterion</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
-<span>  criterion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loo"</span>, <span class="st">"waic"</span>, <span class="st">"log_mll"</span>, <span class="st">"aic"</span>, <span class="st">"bic"</span><span class="op">)</span>,</span>
+<span>  criterion <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loo"</span>, <span class="st">"waic"</span>, <span class="st">"log_mll"</span>, <span class="st">"aic"</span>, <span class="st">"bic"</span>, <span class="st">"imv"</span><span class="op">)</span>,</span>
 <span>  overwrite <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  save <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  r_eff <span class="op">=</span> <span class="cn">NA</span></span>
+<span>  r_eff <span class="op">=</span> <span class="cn">NA</span>,</span>
+<span>  cv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loro"</span>, <span class="st">"kfold"</span><span class="op">)</span>,</span>
+<span>  folds <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  refit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">add_reliability</span><span class="op">(</span><span class="va">x</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span>, save <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
@@ -108,7 +112,7 @@ repeated. See Details for specifics.</p>
 <dd><p>A vector of information criteria to calculate and add to the
 model object. Must be <code>"loo"</code>, <code>"waic"</code>, or <code>"log_mll"</code> for models
 estimated with MCMC, or <code>"aic"</code> or <code>"bic"</code> for models estimated with the
-optimizer.</p></dd>
+optimizer. <code>"imv"</code> is available for all models.</p></dd>
 
 
 <dt id="arg-overwrite">overwrite<a class="anchor" aria-label="anchor" href="#arg-overwrite"></a></dt>
@@ -154,6 +158,32 @@ can be over-optimistic. If the posterior draws are (near) independent then
 for all observations) or a vector with length equal to the number of
 observations. The default value is 1. See the <code><a href="https://mc-stan.org/loo/reference/relative_eff.html" class="external-link">relative_eff()</a></code> helper
 functions for help computing <code>r_eff</code>.</p></dd>
+
+
+<dt id="arg-cv">cv<a class="anchor" aria-label="anchor" href="#arg-cv"></a></dt>
+<dd><p>The cross-validation strategy used to generate out-of-sample
+predictions when <code>newdata</code> is not supplied. Options are <code>"loro"</code> (the
+default) for leave-one-response-out predictions or <code>"kfold"</code> for k-fold
+cross-validation. See Details.</p></dd>
+
+
+<dt id="arg-folds">folds<a class="anchor" aria-label="anchor" href="#arg-folds"></a></dt>
+<dd><p>The number of folds to use when <code>cv = "kfold"</code>.</p></dd>
+
+
+<dt id="arg-seed">seed<a class="anchor" aria-label="anchor" href="#arg-seed"></a></dt>
+<dd><p>The seed used to assign responses to folds and to refit models
+when <code>cv = "kfold"</code>. If <code>NULL</code> (the default), the seed from any k-fold
+predictions already stored in the models with <code>add_criterion()</code> is used.
+Otherwise a random seed is used.</p></dd>
+
+
+<dt id="arg-refit-args">refit_args<a class="anchor" aria-label="anchor" href="#arg-refit-args"></a></dt>
+<dd><p>A list of additional arguments passed to <code><a href="dcm_estimate.html">dcm_estimate()</a></code>
+(and on to <em>Stan</em>) when models are refit for <code>cv = "kfold"</code> (e.g.,
+<code>list(iter = 1000, chains = 2)</code>). Models are refit with the same
+specification, method, and backend as the original model, using the
+defaults of <code><a href="dcm_estimate.html">dcm_estimate()</a></code> for any arguments not specified.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -209,7 +239,16 @@ wraps <code><a href="https://mc-stan.org/loo/reference/loo.html" class="external
 WAIC (Watanabe, 2010), respectively, or <code><a href="log_mll.html">log_mll()</a></code> to calculate the log
 marginal likelihood, which is used for calculating Bayes factors.
 For models estimated with the optimizer, this wraps <code><a href="aic-bic.html">aic()</a></code> or <code><a href="aic-bic.html">bic()</a></code>
-to estimate the AIC (Akaike, 1973) or BIC (Schwarz, 1978), respectively.</p>
+to estimate the AIC (Akaike, 1973) or BIC (Schwarz, 1978), respectively.
+For all models, <code>criterion = "imv"</code> calculates and stores the out-of-sample
+predictions used by <code><a href="imv.html">imv()</a></code> to calculate the InterModel Vigorish (Domingue et
+al., 2024, 2025), using the cross-validation strategy specified by <code>cv</code>,
+<code>folds</code>, and <code>seed</code>. Storing the predictions is especially useful for
+<code>cv = "kfold"</code>, which requires refitting the model for each fold. When
+<code><a href="imv.html">imv()</a></code> is called with matching settings, the stored predictions are used
+instead of being recalculated. If <code>cv = "kfold"</code> and <code>seed</code> is <code>NULL</code>, a
+random seed is generated and stored so that other models can be compared
+using the same folds.</p>
 <p>For <code>add_reliability()</code>, reliability information is added to the
 <code>@reliability</code> element of the fitted model. Pattern level reliability is
 described by Cui et al. (2012). Classification reliability and posterior
@@ -227,6 +266,16 @@ maximum likelihood principle. In B. N. Petrov &amp; F. Csáki (Eds.),
 classification consistency and accuracy for cognitive diagnostic
 assessment. <em>Journal of Educational Measurement, 49</em>(1), 19-38.
 <a href="https://doi.org/10.1111/j.1745-3984.2011.00158.x" class="external-link">doi:10.1111/j.1745-3984.2011.00158.x</a></p>
+<p>Domingue, B. W., Kanopka, K., Kapoor, R., Pohl, S.,
+Chalmers, R. P., Rahal, C., &amp; Rhemtulla, M. (2024). The InterModel
+Vigorish as a lens for understanding (and quantifying) the value of item
+response models for dichotomously coded items. <em>Psychometrika, 89</em>(3),
+1034-1054. <a href="https://doi.org/10.1007/s11336-024-09977-2" class="external-link">doi:10.1007/s11336-024-09977-2</a></p>
+<p>Domingue, B. W., Rahal, C., Faul, J., Freese, J., Kanopka, K.,
+Rigos, A., Stenhaug, B., &amp; Tripathi, A. S. (2025). The InterModel Vigorish
+(IMV) as a flexible and portable approach for quantifying predictive
+accuracy with binary outcomes. <em>PLOS ONE, 20</em>(3), e0316491.
+<a href="https://doi.org/10.1371/journal.pone.0316491" class="external-link">doi:10.1371/journal.pone.0316491</a></p>
 <p>Hansen, M., Cai, L., Monroe, S., &amp; Li, Z. (2016).
 Limited-information goodness-of-fit testing of diagnostic classification
 item response models. <em>British Journal of Mathematical and Statistical

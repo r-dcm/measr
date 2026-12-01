@@ -355,6 +355,52 @@ better than the DINA model. This is our expected outcome in this case,
 given the data generation process and the results of the absolute model
 fit analysis. If the difference were less than 2.5 standard errors, we
 would conclude that the models fit equally well.</p>
+<p>Information criteria are useful for deciding <em>which</em> model
+fits better, but their values depend on the sample size, making it
+difficult to describe <em>how much</em> better one model is than
+another. The InterModel Vigorish [IMV; <span class="citation">Domingue
+et al. (<a href="#ref-imv-irt">2024</a>)</span>; <span class="citation">Domingue et al. (<a href="#ref-imv">2025</a>)</span>]
+is an alternative relative fit index that quantifies the improvement in
+the prediction of item responses offered by one model over another. The
+IMV translates the predictions from each model into the weight of a coin
+with an equivalent level of uncertainty, and describes the difference
+between models as the expected winnings (per dollar wagered) of a bet
+placed with knowledge of the more accurate coin. Because the IMV is the
+expected value of a bet, values are comparable across models and data
+sets.</p>
+<p>We calculate the IMV using <code><a href="../reference/imv.html">imv()</a></code>. The first model is the
+baseline model, and positive values indicate that later models improve
+upon the predictions of earlier models. By default, each model is also
+compared to a naive baseline that predicts each response from the
+proportion of correct responses to the item (i.e., the item
+<em>p</em>-value). To avoid favoring more complex models, the IMV uses
+out-of-sample predictions. By default, each response is predicted using
+the item parameters and the respondent’s class probabilities based on
+all of their <em>other</em> responses.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/imv.html">imv</a></span><span class="op">(</span><span class="va">dina</span>, <span class="va">lcdm</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
+<span><span class="co">#&gt;   baseline enhanced    imv</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> item     dina     0.257 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> item     lcdm     0.305 </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> dina     lcdm     0.037<span style="text-decoration: underline;">8</span></span></span></code></pre></div>
+<p>Both models improve upon predictions from the item <em>p</em>-values,
+and the LCDM provides better predictions than the DINA model. For
+context, <span class="citation">Domingue et al. (<a href="#ref-imv-irt">2024</a>)</span> found that, for item response
+theory models, predictions from a 2-parameter logistic model improved
+upon a 1-parameter logistic model with an IMV of about 0.01.</p>
+<p>The most rigorous approach is <em>k</em>-fold cross-validation <span class="citation">(<a href="#ref-imv-irt">Domingue et al.,
+2024</a>)</span>, where responses are divided into folds, each model is
+refit to all but one fold, and the responses in the remaining fold are
+predicted. This requires estimating each model once for every fold, so
+the out-of-sample predictions can be saved to the model objects with
+<code><a href="../reference/model_evaluation.html">add_criterion()</a></code> and reused in later comparisons.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lcdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/model_evaluation.html">add_criterion</a></span><span class="op">(</span><span class="va">lcdm</span>, criterion <span class="op">=</span> <span class="st">"imv"</span>, cv <span class="op">=</span> <span class="st">"kfold"</span>, seed <span class="op">=</span> <span class="fl">1213</span><span class="op">)</span></span>
+<span><span class="va">dina</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/model_evaluation.html">add_criterion</a></span><span class="op">(</span><span class="va">dina</span>, criterion <span class="op">=</span> <span class="st">"imv"</span>, cv <span class="op">=</span> <span class="st">"kfold"</span>, seed <span class="op">=</span> <span class="fl">1213</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/imv.html">imv</a></span><span class="op">(</span><span class="va">dina</span>, <span class="va">lcdm</span>, cv <span class="op">=</span> <span class="st">"kfold"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="reliability">Reliability<a class="anchor" aria-label="anchor" href="#reliability"></a>
@@ -364,7 +410,7 @@ important to understand the accuracy and consistency of the
 classifications that are made by the model. For models estimated with
 measr, estimates of reliability can be calculated using
 <code><a href="../reference/reliability.html">reliability()</a></code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/reliability.html">reliability</a></span><span class="op">(</span><span class="va">lcdm</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $pattern_reliability</span></span>
 <span><span class="co">#&gt;       p_a       p_c </span></span>
@@ -500,7 +546,7 @@ for passing additional arguments along to the relevant functions. For
 example, if we want to add PPMC absolute model fit indices, we can
 specify the types of model- and item-level fit indices to calculate,
 just as we did when using <code><a href="../reference/fit_ppmc.html">fit_ppmc()</a></code>.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lcdm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/model_evaluation.html">add_fit</a></span><span class="op">(</span></span>
 <span>  <span class="va">lcdm</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"ppmc"</span>,</span>
@@ -510,7 +556,7 @@ just as we did when using <code><a href="../reference/fit_ppmc.html">fit_ppmc()<
 <p>Once components have been added to the model, a helper function,
 <code><a href="../reference/measr_extract.html">measr_extract()</a></code>, can be used to pull out relevant pieces of
 output. For example, we can extract the PPMC raw score results.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/measr_extract.html">measr_extract</a></span><span class="op">(</span><span class="va">lcdm</span>, what <span class="op">=</span> <span class="st">"ppmc_raw_score"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 5</span></span></span>
 <span><span class="co">#&gt;   obs_chisq ppmc_mean `2.5%` `97.5%`   ppp</span></span>
@@ -519,7 +565,7 @@ output. For example, we can extract the PPMC raw score results.</p>
 <p>In addition, we can also extract elements of the model, such as the
 priors that were used during estimation, or estimated parameters like
 the base rate of membership in each class.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/measr_extract.html">measr_extract</a></span><span class="op">(</span><span class="va">lcdm</span>, what <span class="op">=</span> <span class="st">"prior"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 3</span></span></span>
 <span><span class="co">#&gt;   type        coefficient prior                      </span></span>
@@ -571,6 +617,20 @@ assessment. <em>Journal of Educational Measurement</em>, <em>49</em>(1),
 <span class="nocase">de la Torre, J., &amp; Douglas, J. A.</span>
 (2004). Higher-order latent trait models for cognitive diagnosis.
 <em>Psychometrika</em>, <em>69</em>(3), 333–353. <a href="https://doi.org/10.1007/BF02295640" class="external-link">https://doi.org/10.1007/BF02295640</a>
+</div>
+<div id="ref-imv-irt" class="csl-entry">
+Domingue, B. W., Kanopka, K., Kapoor, R., Pohl, S., Chalmers, R. P.,
+Rahal, C., &amp; Rhemtulla, M. (2024). The <span>InterModel</span>
+<span>Vigorish</span> as a lens for understanding (and quantifying) the
+value of item response models for dichotomously coded items.
+<em>Psychometrika</em>, <em>89</em>(3), 1034–1054. <a href="https://doi.org/10.1007/s11336-024-09977-2" class="external-link">https://doi.org/10.1007/s11336-024-09977-2</a>
+</div>
+<div id="ref-imv" class="csl-entry">
+Domingue, B. W., Rahal, C., Faul, J., Freese, J., Kanopka, K., Rigos,
+A., Stenhaug, B., &amp; Tripathi, A. S. (2025). The
+<span>InterModel</span> <span>Vigorish</span> (<span>IMV</span>) as a
+flexible and portable approach for quantifying predictive accuracy with
+binary outcomes. <em>PLOS ONE</em>, <em>20</em>(3), e0316491. <a href="https://doi.org/10.1371/journal.pone.0316491" class="external-link">https://doi.org/10.1371/journal.pone.0316491</a>
 </div>
 <div id="ref-hansen2016" class="csl-entry">
 Hansen, M., Cai, L., Monroe, S., &amp; Li, Z. (2016).
