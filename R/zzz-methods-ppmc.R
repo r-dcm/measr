@@ -345,9 +345,7 @@ ppmc_raw_score <- function(spec, obs, post, probs, return_draws, ...) {
 
   exp_raw_scores <- raw_score_post |>
     dplyr::summarize(exp_resp = mean(.data$n), .by = "raw_score") |>
-    dplyr::mutate(
-      exp_resp = sapply(.data$exp_resp, function(.x) max(.x, 0.0001))
-    )
+    dplyr::mutate(exp_resp = pmax(.data$exp_resp, 0.0001))
 
   chisq_ppmc <- raw_score_post |>
     dplyr::left_join(
