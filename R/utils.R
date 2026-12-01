@@ -59,6 +59,92 @@ check_stanli <- function(call = rlang::caller_env()) {
   invisible(TRUE)
 }
 
+#' Collect the models in a model comparison
+#'
+#' @param x The first model.
+#' @param ... Additional models.
+#' @param model_names Optional names for the models. If `NULL`, the names are
+#'   taken from the arguments.
+#' @param x_arg The argument name of `x`, from the comparison method.
+#' @param call The execution environment to use in error messages.
+#'
+#' @return A list with `models` (a list of all models) and `model_names`.
+#'
+#' @noRd
+collect_models <- function(
+  x,
+  ...,
+  model_names = NULL,
+  x_arg,
+  call = rlang::caller_env()
+) {
+  dots <- rlang::dots_list(..., .named = TRUE)
+  dots_check <- vapply(dots, S7::S7_inherits, logical(1), class = measrdcm)
+  if (!all(dots_check)) {
+    msg <- paste(
+      "{.arg {cli::cli_vec(names(dots)[!dots_check])}} must",
+      "{?be a/be a/all be} {.cls measrdcm} object{?s}"
+    )
+    cli::cli_abort(msg, call = call)
+  }
+  all_models <- c(list(x), dots)
+
+  check_character(model_names, allow_null = TRUE, call = call)
+  if (is.null(model_names)) {
+    model_names <- c(x_arg, names(dots))
+  } else if (length(model_names) != length(all_models)) {
+    rdcmchecks::abort_bad_argument(
+      arg = "model_names",
+      must = glue::glue(
+        "be of length {length(all_models)}, ",
+        "the same as the number of models provided"
+      ),
+      not = length(model_names),
+      call = call
+    )
+  }
+
+  list(models = all_models, model_names = model_names)
+}
+
+#' Clean new response data for an estimated model
+#'
+#' @param x An estimated model.
+#' @param newdata A data frame of new responses, with 1 row per respondent and
+#'   1 column per item.
+#' @param missing How missing data in `newdata` is coded.
+#' @param identifier Optional name of the respondent identifier column.
+#' @param call The execution environment to use in error messages.
+#'
+#' @return The cleaned data, as returned by [rdcmchecks::clean_data()].
+#'
+#' @noRd
+clean_newdata <- function(
+  x,
+  newdata,
+  missing,
+  identifier,
+  call = rlang::caller_env()
+) {
+  check_string(identifier, allow_null = TRUE, call = call)
+  missing <- rdcmchecks::check_missing(missing, arg = "missing", call = call)
+  rdcmchecks::clean_data(
+    newdata,
+    identifier = identifier,
+    missing = missing,
+    cleaned_qmatrix = list(
+      clean_qmatrix = x@model_spec@qmatrix,
+      attribute_names = x@model_spec@qmatrix_meta$attribute_names,
+      item_identifier = x@model_spec@qmatrix_meta$item_identifier,
+      item_names = x@model_spec@qmatrix_meta$item_names
+    ),
+    arg_qmatrix = "x",
+    valid_names = x@data$item_names,
+    arg = "newdata",
+    call = call
+  )
+}
+
 # Wrapped so tests can mock a missing runtime.
 stanli_runtime_available <- function() {
   stanli::stanli_available()

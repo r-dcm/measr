@@ -1,77 +1,13 @@
 # imv values -------------------------------------------------------------------
-test_that("imv matches the reference toy example", {
+test_that("imv.binary takes the baseline before the enhanced predictions", {
   # toy example from Domingue et al. (2025), Supporting Information S1-II.1
-  x <- c(
-    0,
-    0,
-    1,
-    1,
-    0,
-    1,
-    1,
-    1,
-    1,
-    0,
-    1,
-    1,
-    1,
-    0,
-    1,
-    1,
-    1,
-    0,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    0,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1,
-    1
-  )
+  x <- c(0, 0, 1, 1, 0, rep(1, 4), 0, 1, 1, 1, 0, 1, 1, 1, 0, rep(1, 12), 0)
+  x <- c(x, rep(1, 40 - length(x)))
   p0 <- rep(0.55, 40)
   p1 <- c(rep(0.5, 20), rep(0.9, 20))
 
-  expect_equal(imv_value(x, p0, p1), 0.237229, tolerance = 1e-6)
-})
-
-test_that("imv coins are bounded", {
-  expect_equal(imv_coin(log(0.5)), 0.5)
-  expect_equal(imv_coin(log(0.4)), 0.5)
-  expect_equal(imv_coin(0), 1 - 1e-12)
-
-  # round trip
-  for (w in c(0.55, 0.7, 0.9, 0.99)) {
-    expect_equal(imv_coin(coin_entropy(w)), w, tolerance = 1e-8)
-  }
-})
-
-test_that("imv is zero for identical predictions and not symmetric", {
-  y <- c(1, 1, 0, 1, 0, 1, 1, 0)
-  p0 <- rep(mean(y), length(y))
-  p1 <- c(0.8, 0.7, 0.3, 0.9, 0.2, 0.6, 0.7, 0.4)
-
-  expect_equal(imv_value(y, p0, p0), 0)
-  expect_gt(imv_value(y, p0, p1), 0)
-  expect_lt(imv_value(y, p1, p0), 0)
-  expect_false(isTRUE(all.equal(
-    imv_value(y, p0, p1),
-    -imv_value(y, p1, p0)
-  )))
+  expect_equal(imv::imv.binary(x, p0, p1), 0.237229, tolerance = 1e-6)
+  expect_lt(imv::imv.binary(x, p1, p0), 0)
 })
 
 # predictions ------------------------------------------------------------------
@@ -312,9 +248,9 @@ test_that("imv compares models to each other and to item p-values", {
   expect_equal(
     res$imv,
     c(
-      imv_value(dina_preds$score, dina_preds$item_prob, dina_preds$prob),
-      imv_value(dina_preds$score, dina_preds$item_prob, dino_preds$prob),
-      imv_value(dina_preds$score, dina_preds$prob, dino_preds$prob)
+      imv::imv.binary(dina_preds$score, dina_preds$item_prob, dina_preds$prob),
+      imv::imv.binary(dina_preds$score, dina_preds$item_prob, dino_preds$prob),
+      imv::imv.binary(dina_preds$score, dina_preds$prob, dino_preds$prob)
     )
   )
 

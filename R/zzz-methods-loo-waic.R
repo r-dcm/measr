@@ -98,34 +98,15 @@ loo::loo_compare
   criterion = c("loo", "waic"),
   model_names = NULL
 ) {
-  dots <- rlang::dots_list(..., .named = TRUE)
-  dots_check <- vapply(dots, S7::S7_inherits, logical(1), class = measrdcm)
-  if (!all(dots_check)) {
-    msg <- paste(
-      "{.arg {cli::cli_vec(names(dots)[!dots_check])}} must",
-      "{?be a/be a/all be} {.cls measrdcm} object{?s}"
-    )
-    cli::cli_abort(msg)
-  }
-  all_models <- c(list(x), dots)
-
+  models <- collect_models(
+    x,
+    ...,
+    model_names = model_names,
+    x_arg = rlang::caller_arg(x)
+  )
   criterion <- rlang::arg_match(criterion, values = c("loo", "waic"))
-  check_character(model_names, allow_null = TRUE)
 
-  if (is.null(model_names)) {
-    model_names <- c(rlang::caller_arg(x), names(dots))
-  } else if (length(model_names) != length(all_models)) {
-    rdcmchecks::abort_bad_argument(
-      arg = "model_names",
-      must = glue::glue(
-        "be of length {length(all_models)}, ",
-        "the same as the number of models provided"
-      ),
-      not = length(model_names)
-    )
-  }
-
-  all_models <- rlang::set_names(all_models, model_names)
+  all_models <- rlang::set_names(models$models, models$model_names)
   crit_list <- lapply(all_models, find_criterion, criterion = criterion)
   loo::loo_compare(crit_list)
 }

@@ -66,10 +66,11 @@
 #' \eqn{(w_1 - w_0) / w_0}, where \eqn{w_0} and \eqn{w_1} are the coin weights
 #' for the baseline and enhanced models, respectively. Positive values indicate
 #' that the enhanced model provides better predictions than the baseline model.
-#' The IMV is not symmetric. The model provided to `x` is the baseline model
-#' in all of its comparisons. The first model in `...` is the enhanced model
-#' when compared to `x`, and the baseline model when compared to all other
-#' models in `...`, and so on.
+#' IMV values are calculated with [imv::imv.binary()], the reference
+#' implementation from the authors of the IMV. The IMV is not symmetric. The
+#' model provided to `x` is the baseline model in all of its comparisons. The
+#' first model in `...` is the enhanced model when compared to `x`, and the
+#' baseline model when compared to all other models in `...`, and so on.
 #'
 #' Because the IMV is based on the unadjusted likelihood, it will favor more
 #' complex models when calculated with the same data used to estimate the
@@ -201,31 +202,15 @@ S7::method(imv, measrdcm) <- function(
   call <- rlang::caller_env()
 
   # check models ---------------------------------------------------------------
-  dots <- rlang::dots_list(..., .named = TRUE)
-  dots_check <- vapply(dots, S7::S7_inherits, logical(1), class = measrdcm)
-  if (!all(dots_check)) {
-    msg <- paste(
-      "{.arg {cli::cli_vec(names(dots)[!dots_check])}} must",
-      "{?be a/be a/all be} {.cls measrdcm} object{?s}"
-    )
-    cli::cli_abort(msg, call = call)
-  }
-  all_models <- c(list(x), dots)
-
-  check_character(model_names, allow_null = TRUE, call = call)
-  if (is.null(model_names)) {
-    model_names <- c(rlang::caller_arg(x), names(dots))
-  } else if (length(model_names) != length(all_models)) {
-    rdcmchecks::abort_bad_argument(
-      arg = "model_names",
-      must = glue::glue(
-        "be of length {length(all_models)}, ",
-        "the same as the number of models provided"
-      ),
-      not = length(model_names),
-      call = call
-    )
-  }
+  models <- collect_models(
+    x,
+    ...,
+    model_names = model_names,
+    x_arg = rlang::caller_arg(x),
+    call = call
+  )
+  all_models <- models$models
+  model_names <- models$model_names
 
   same_data <- vapply(
     all_models,
@@ -322,10 +307,12 @@ S7::method(imv, measrdcm) <- function(
     fold_imv <- vapply(
       split(seq_len(nrow(obs)), obs$fold),
       \(rows) {
-        imv_value(
-          y = obs$score[rows],
-          p0 = all_probs[[pairs[1, i]]][rows],
-          p1 = all_probs[[pairs[2, i]]][rows]
+        # arguments are the observed responses, then the baseline and
+        # enhanced predictions
+        imv::imv.binary(
+          obs$score[rows],
+          all_probs[[pairs[1, i]]][rows],
+          all_probs[[pairs[2, i]]][rows]
         )
       },
       double(1)

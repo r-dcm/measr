@@ -1,51 +1,3 @@
-# IMV values -------------------------------------------------------------------
-# Entropy of a coin with weight `w`, i.e., the expected log-likelihood of a
-# single toss of the coin.
-coin_entropy <- function(w) {
-  w * log(w) + (1 - w) * log(1 - w)
-}
-
-# Find the weight of the coin that has the same expected log-likelihood as the
-# mean log-likelihood of a set of predictions (Domingue et al., 2025, Eq. 3).
-# The coin weight is bounded to [0.5, 1). Predictions that are worse than a
-# fair coin (i.e., a mean log-likelihood below log(0.5)) are given a weight of
-# 0.5, consistent with the reference implementation.
-imv_coin <- function(ll_mean) {
-  lower <- 0.5
-  upper <- 1 - 1e-12
-
-  if (ll_mean <= coin_entropy(lower)) {
-    return(lower)
-  }
-  if (ll_mean >= coin_entropy(upper)) {
-    return(upper)
-  }
-
-  stats::uniroot(
-    \(w) coin_entropy(w) - ll_mean,
-    lower = lower,
-    upper = upper,
-    tol = .Machine$double.eps^0.75
-  )$root
-}
-
-# Mean Bernoulli log-likelihood of observed responses `y` given predicted
-# probabilities `p`. Predictions are bounded away from 0 and 1 to avoid
-# infinite log-likelihoods.
-mean_bernoulli_ll <- function(y, p) {
-  p <- pmin(pmax(p, 1e-10), 1 - 1e-10)
-  mean(y * log(p) + (1 - y) * log(1 - p))
-}
-
-# The InterModel Vigorish for enhanced predictions `p1` relative to baseline
-# predictions `p0` for observed binary responses `y` (Domingue et al., 2025,
-# Eq. 6).
-imv_value <- function(y, p0, p1) {
-  w0 <- imv_coin(mean_bernoulli_ll(y, p0))
-  w1 <- imv_coin(mean_bernoulli_ll(y, p1))
-  (w1 - w0) / w0
-}
-
 # response-level predictions ---------------------------------------------------
 # Predicted probabilities of a correct response for a single parameter draw.
 #
@@ -90,42 +42,26 @@ predict_responses <- function(pi, log_vc, cond, target = NULL, num_resp) {
   }
 
   # normalize to posterior class probabilities
-  row_max <- target_log_post[cbind(
-    seq_len(nrow(target_log_post)),
-    max.col(target_log_post, ties.method = "first")
-  )]
-  target_log_post <- target_log_post - row_max
-  target_post <- exp(target_log_post)
-  target_post <- target_post / rowSums(target_post)
+  target_post <- exp(
+    target_log_post - matrixStats::rowLogSumExps(target_log_post)
+  )
 
   rowSums(target_post * pi[target_item, , drop = FALSE])
 }
 
-# Average predicted probabilities over all draws of `pi` and `log_Vc`, giving
-# posterior predictive probabilities of a correct response.
-predict_responses_draws <- function(draws, num_items, num_classes, ...) {
-  draws <- posterior::as_draws_matrix(draws)
-  pi_cols <- paste0(
-    "pi[",
-    rep(seq_len(num_items), times = num_classes),
-    ",",
-    rep(seq_len(num_classes), each = num_items),
-    "]"
-  )
-  vc_cols <- paste0("log_Vc[", seq_len(num_classes), "]")
-  draws_pi <- unclass(draws[, pi_cols, drop = FALSE])
-  draws_vc <- unclass(draws[, vc_cols, drop = FALSE])
+# Average predicted probabilities over all draws of `pi` (a draws x items x
+# classes array) and `log_vc` (a draws x classes matrix), giving posterior
+# predictive probabilities of a correct response.
+predict_responses_draws <- function(pi, log_vc, ...) {
+  num_draws <- dim(pi)[1]
 
   total <- 0
-  for (s in seq_len(nrow(draws_pi))) {
-    total <- total +
-      predict_responses(
-        pi = matrix(draws_pi[s, ], nrow = num_items, ncol = num_classes),
-        log_vc = draws_vc[s, ],
-        ...
-      )
+  for (s in seq_len(num_draws)) {
+    pi_s <- pi[s, , ]
+    dim(pi_s) <- dim(pi)[-1]
+    total <- total + predict_responses(pi = pi_s, log_vc = log_vc[s, ], ...)
   }
-  total / nrow(draws_pi)
+  total / num_draws
 }
 
 # Item p-values (proportion of correct responses) as baseline predictions. If
@@ -133,11 +69,12 @@ predict_responses_draws <- function(draws, num_items, num_classes, ...) {
 # response being predicted (i.e., leave-one-response-out).
 predict_item_pvalues <- function(cond, target = NULL, num_items) {
   item_n <- tabulate(cond$item, nbins = num_items)
-  item_sum <- vapply(
-    split(cond$score, factor(cond$item, levels = seq_len(num_items))),
+  item_sum <- as.vector(tapply(
+    cond$score,
+    factor(cond$item, levels = seq_len(num_items)),
     sum,
-    double(1)
-  )
+    default = 0
+  ))
   overall <- mean(cond$score)
 
   if (is.null(target)) {
@@ -182,7 +119,7 @@ imv_predictions <- function(
   num_items <- nrow(model@model_spec@qmatrix)
 
   if (!is.null(newdata)) {
-    newdata <- imv_clean_newdata(
+    newdata <- clean_newdata(
       model,
       newdata = newdata,
       missing = missing,
@@ -345,32 +282,13 @@ imv_draw_predictions <- function(model, ndraws, ...) {
   if (S7::S7_inherits(model@method, optim)) {
     ndraws <- NULL
   }
-  draws <- get_draws(model, vars = c("log_Vc", "pi"), ndraws = ndraws)
-  num_classes <- length(grep("^log_Vc\\[", posterior::variables(draws)))
+  draws <- get_draws(model, vars = c("log_Vc", "pi"), ndraws = ndraws) |>
+    posterior::as_draws_rvars()
 
   predict_responses_draws(
-    draws,
-    num_items = nrow(model@model_spec@qmatrix),
-    num_classes = num_classes,
+    pi = posterior::draws_of(draws$pi),
+    log_vc = posterior::draws_of(draws$log_Vc),
     ...
-  )
-}
-
-imv_clean_newdata <- function(model, newdata, missing, identifier) {
-  check_string(identifier, allow_null = TRUE)
-  missing <- rdcmchecks::check_missing(missing)
-  rdcmchecks::clean_data(
-    newdata,
-    identifier = identifier,
-    missing = missing,
-    cleaned_qmatrix = list(
-      clean_qmatrix = model@model_spec@qmatrix,
-      attribute_names = model@model_spec@qmatrix_meta$attribute_names,
-      item_identifier = model@model_spec@qmatrix_meta$item_identifier,
-      item_names = model@model_spec@qmatrix_meta$item_names
-    ),
-    valid_names = model@data$item_names,
-    arg_qmatrix = "x"
   )
 }
 

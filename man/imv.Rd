@@ -105,10 +105,11 @@ IMV for an enhanced model relative to a baseline model is then
 \eqn{(w_1 - w_0) / w_0}, where \eqn{w_0} and \eqn{w_1} are the coin weights
 for the baseline and enhanced models, respectively. Positive values indicate
 that the enhanced model provides better predictions than the baseline model.
-The IMV is not symmetric. The model provided to \code{x} is the baseline model
-in all of its comparisons. The first model in \code{...} is the enhanced model
-when compared to \code{x}, and the baseline model when compared to all other
-models in \code{...}, and so on.
+IMV values are calculated with \code{\link[imv:imv.binary]{imv::imv.binary()}}, the reference
+implementation from the authors of the IMV. The IMV is not symmetric. The
+model provided to \code{x} is the baseline model in all of its comparisons. The
+first model in \code{...} is the enhanced model when compared to \code{x}, and the
+baseline model when compared to all other models in \code{...}, and so on.
 
 Because the IMV is based on the unadjusted likelihood, it will favor more
 complex models when calculated with the same data used to estimate the
