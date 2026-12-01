@@ -159,8 +159,12 @@ expect_valid_folds <- function(fold, clean_data, k) {
   item <- as.integer(clean_data$item_id)
   for (f in seq_len(k)) {
     train <- is.na(fold) | fold != f
-    expect_true(all(tabulate(resp[train], nlevels(clean_data$resp_id)) > 0))
-    expect_true(all(tabulate(item[train], nlevels(clean_data$item_id)) > 0))
+    testthat::expect_true(
+      all(tabulate(resp[train], nlevels(clean_data$resp_id)) > 0)
+    )
+    testthat::expect_true(
+      all(tabulate(item[train], nlevels(clean_data$item_id)) > 0)
+    )
   }
 }
 

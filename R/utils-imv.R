@@ -452,6 +452,7 @@ with_local_seed <- function(seed, expr) {
     if (is.null(old_seed)) {
       rm(".Random.seed", envir = global_env)
     } else {
+      # nolint next: object_name_linter.
       assign(".Random.seed", old_seed, envir = global_env)
     }
   })
