@@ -369,6 +369,15 @@ test_that("stored k-fold predictions are reused with the same seed", {
   expect_equal(cached_dina@criteria$imv$settings$folds, 2)
   expect_true(rlang::is_integerish(seed))
 
+  # the stored seed is only reused for the same number of folds, and not when
+  # predictions are recalculated
+  expect_equal(
+    cached_imv_seed(list(cached_dina), folds = 2, force = FALSE),
+    seed
+  )
+  expect_null(cached_imv_seed(list(cached_dina), folds = 3, force = FALSE))
+  expect_null(cached_imv_seed(list(cached_dina), folds = 2, force = TRUE))
+
   # the stored seed is used to refit other models with the same folds
   res <- imv(
     cached_dina,
