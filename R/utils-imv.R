@@ -398,7 +398,7 @@ imv_folds <- function(clean_data, k, seed, call = rlang::caller_env()) {
     )
   }
 
-  fold <- with_local_seed(seed, {
+  fold <- withr::with_seed(seed, {
     resp_order <- sample(nlevels(clean_data$resp_id))
     item_order <- sample(nlevels(clean_data$item_id))
     ((resp_order[resp] + item_order[item]) %% k) + 1L
@@ -436,29 +436,6 @@ imv_fold_repair <- function(fold, resp, item, k) {
   }
 
   fold
-}
-
-# Evaluate `expr` with a specific seed, without changing the global random
-# number generator state. If `seed` is `NULL`, `expr` is evaluated with the
-# current state.
-with_local_seed <- function(seed, expr) {
-  if (is.null(seed)) {
-    return(expr)
-  }
-
-  global_env <- globalenv()
-  old_seed <- global_env$.Random.seed
-  on.exit({
-    if (is.null(old_seed)) {
-      rm(".Random.seed", envir = global_env)
-    } else {
-      # nolint next: object_name_linter.
-      assign(".Random.seed", old_seed, envir = global_env)
-    }
-  })
-
-  set.seed(seed)
-  expr
 }
 
 # Arguments for refitting models must be a named list, and can't include
