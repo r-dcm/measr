@@ -13,10 +13,10 @@ S7::method(stan_model, rstan) <-
       return(precompiled)
     }
 
-    out <- utils::capture.output( # nolint
-      compiled_model <- eval_silent(rstan::stan_model(model_code = code))
+    withr::with_output_sink(
+      nullfile(),
+      eval_silent(rstan::stan_model(model_code = code))
     )
-    compiled_model
   }
 
 S7::method(stan_model, cmdstanr) <- function(backend, code, ...) {

@@ -136,8 +136,5 @@ find_criterion <- function(model, criterion) {
     return(model@criteria[[criterion]])
   }
 
-  out <- utils::capture.output( # nolint
-    crit <- do.call(criterion, list(x = model))
-  )
-  crit
+  withr::with_output_sink(nullfile(), do.call(criterion, list(x = model)))
 }
