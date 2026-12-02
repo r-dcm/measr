@@ -10,22 +10,24 @@ Authors@R: c(
            comment = c(ORCID = "0000-0002-7072-2960")),
     person("Nathan", "Jones", , "jonesnateb@gmail.com", role = "ctb",
            comment = c(ORCID = "0000-0001-6177-7161")),
-    person("Matthew", "Johnson", , , role = "cph",
+    person("Matthew", "Johnson", role = "cph",
            comment = "Authored code adapted for measrdcm method for `reliability()`"),
     person("University of Kansas", role = "cph"),
     person("Institute of Education Sciences", role = "fnd")
   )
-Description: Estimate diagnostic classification models (also called cognitive
-    diagnostic models) with 'Stan'. Diagnostic classification models are 
-    confirmatory latent class models, as described by Rupp et al.
-    (2010, ISBN: 978-1-60623-527-0). Automatically generate 'Stan' code for the
-    general loglinear cognitive diagnostic diagnostic model proposed by
-    Henson et al. (2009) <doi:10.1007/s11336-008-9089-5> and other subtypes that
-    introduce additional model constraints. Using the generated 'Stan' code,
-    estimate the model evaluate the model's performance using model fit indices,
-    information criteria, and reliability metrics.
+Description: Estimate diagnostic classification models (also called
+    cognitive diagnostic models) with 'Stan'. Diagnostic classification
+    models are confirmatory latent class models, as described by Rupp et
+    al.  (2010, ISBN: 978-1-60623-527-0). Automatically generate 'Stan'
+    code for the general loglinear cognitive diagnostic diagnostic model
+    proposed by Henson et al. (2009) <doi:10.1007/s11336-008-9089-5> and
+    other subtypes that introduce additional model constraints. Using the
+    generated 'Stan' code, estimate the model evaluate the model's
+    performance using model fit indices, information criteria, and
+    reliability metrics.
 License: GPL (>= 3)
-URL: https://measr.r-dcm.org, https://github.com/r-dcm/measr
+URL: https://measr.r-dcm.org, https://r-dcm.r-universe.dev/measr,
+    https://github.com/r-dcm/measr
 BugReports: https://github.com/r-dcm/measr/issues
 Depends:
     R (>= 4.1.0)
@@ -49,13 +51,6 @@ Imports:
     tibble,
     tidyr (>= 1.3.0),
     withr
-LinkingTo: 
-    BH (>= 1.66.0),
-    Rcpp (>= 0.12.0),
-    RcppEigen (>= 0.3.3.3.0),
-    RcppParallel (>= 5.0.1),
-    rstan (>= 2.26.0),
-    StanHeaders (>= 2.26.0)
 Suggests:
     bridgesampling,
     cmdstanr (>= 0.4.0),
@@ -67,17 +62,30 @@ Suggests:
     spelling,
     stanli,
     testthat (>= 3.1.9)
-Additional_repositories: https://stan-dev.r-universe.dev, https://seantalts.r-universe.dev
-Config/testthat/edition: 3
-Config/Needs/website: r-dcm/rdcmtemplate, wjakethompson/wjake, showtext, ggdist, english, glue
+LinkingTo: 
+    BH (>= 1.66.0),
+    Rcpp (>= 0.12.0),
+    RcppEigen (>= 0.3.3.3.0),
+    RcppParallel (>= 5.0.1),
+    rstan (>= 2.26.0),
+    StanHeaders (>= 2.26.0)
+VignetteBuilder: 
+    knitr
+Additional_repositories: https://stan-dev.r-universe.dev,
+    https://seantalts.r-universe.dev
+Biarch: true
 Config/Needs/documentation: openpharma/roxylint, doclisting
+Config/Needs/website: r-dcm/rdcmtemplate, wjakethompson/wjake, showtext,
+    ggdist, english, glue
+Config/roxygen2/version: 8.1.2
 Config/roxylint: list(linters = roxylint::tidy)
-X-schema.org-keywords: cdm, cognitive-diagnosis, cognitive-diagnositc-models, dcm, diagnostic-classification-models, psychometrics
+Config/testthat/edition: 3
 Encoding: UTF-8
 Language: en-US
 LazyData: true
-Roxygen: list(markdown = TRUE, roclets = c("namespace", "rd", "roxylint::roxylint"))
-Biarch: true
+Roxygen: list(markdown = TRUE, roclets = c("namespace", "rd",
+    "roxylint::roxylint"))
 SystemRequirements: GNU make
-VignetteBuilder: knitr
-Config/roxygen2/version: 8.1.2
+X-schema.org-keywords: cdm, cognitive-diagnosis,
+    cognitive-diagnositc-models, dcm, diagnostic-classification-models,
+    psychometrics
