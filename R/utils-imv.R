@@ -48,10 +48,13 @@ predict_responses <- function(pi, log_vc, cond, target = NULL, num_resp) {
 }
 
 # Numerically stable `log(rowSums(exp(x)))`. Rows where every value is `-Inf`
-# return `-Inf`.
+# return `-Inf`. This is called once per posterior draw on a matrix with one
+# row per predicted response, so the row maximum is found with `max.col()`
+# rather than `apply()`, which calls `max()` separately for every row.
 row_log_sum_exp <- function(x) {
-  row_max <- apply(x, 1, max)
-  shift <- ifelse(is.finite(row_max), row_max, 0)
+  row_max <- x[cbind(seq_len(nrow(x)), max.col(x, ties.method = "first"))]
+  shift <- row_max
+  shift[!is.finite(shift)] <- 0
   shift + log(rowSums(exp(x - shift)))
 }
 

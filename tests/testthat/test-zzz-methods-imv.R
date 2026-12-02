@@ -26,6 +26,23 @@ test_that("row_log_sum_exp() is stable", {
   expect_equal(row_log_sum_exp(big), c(-1000, 1000) + log1p(exp(-1)))
 
   expect_identical(row_log_sum_exp(matrix(-Inf, 1, 3)), -Inf)
+
+  # rows with some or all values of `-Inf`, mixed with finite rows
+  mixed <- matrix(
+    c(-Inf, -Inf, -Inf, -Inf, 0, -2, 5, 5, 5),
+    nrow = 3,
+    byrow = TRUE
+  )
+  expect_equal(
+    row_log_sum_exp(mixed),
+    c(-Inf, log(exp(0) + exp(-2)), 5 + log(3))
+  )
+
+  # a single column returns the column
+  expect_identical(
+    row_log_sum_exp(matrix(c(-2, 0, -Inf), ncol = 1)),
+    c(-2, 0, -Inf)
+  )
 })
 
 # predictions ------------------------------------------------------------------
