@@ -8,19 +8,14 @@
 #' @import methods
 #' @import Rcpp
 #' @import rlang
-#' @importFrom glue glue
 #' @importFrom lifecycle deprecated
 #' @importFrom rstan sampling
 #' @importFrom rstantools rstan_config
 #' @importFrom RcppParallel RcppParallelLibs
-#' @importFrom bridgesampling bridge_sampler
 #' @importFrom tibble tibble
 #' @useDynLib measr, .registration = TRUE
 ## usethis namespace: end
 NULL
-
-# nolint next
-.datatable.aware <- TRUE
 
 release_bullets <- function() {
   c("Run `data-raw/stan-scripts.R` to update precompiled Stan code")

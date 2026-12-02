@@ -427,11 +427,69 @@ test_that("accuracy tetrachoric correlation is squared", {
     threshold = rlang::set_names(rep(0.5, 4), att_names)
   )
   reli <- reliability(rstn_dino, threshold = 0.5)$map_reliability
-  rho <- function(m) psych::tetrachoric(m)$rho
 
-  expect_equal(reli$accuracy$tetra_a, unname(apply(obj$acc, 3, rho))^2)
+  expect_equal(
+    reli$accuracy$tetra_a,
+    unname(apply(obj$acc, 3, tetrachoric_2x2))^2
+  )
   # consistency is not squared
-  expect_equal(reli$consistency$tetra_c, unname(apply(obj$consist, 3, rho)))
+  expect_equal(
+    reli$consistency$tetra_c,
+    unname(apply(obj$consist, 3, tetrachoric_2x2))
+  )
+})
+
+test_that("tetrachoric_2x2() matches psych", {
+  skip_if_not_installed("psych")
+  rho <- function(m) suppressMessages(psych::tetrachoric(m)$rho)
+
+  withr::local_seed(4)
+  props <- replicate(
+    20,
+    {
+      m <- matrix(stats::rgamma(4, 1), 2)
+      m / sum(m)
+    },
+    simplify = FALSE
+  )
+  counts <- replicate(20, matrix(stats::rpois(4, 50), 2), simplify = FALSE)
+  zero_counts <- replicate(
+    10,
+    {
+      m <- matrix(stats::rpois(4, 30), 2)
+      m[sample(4, 1)] <- 0
+      m
+    },
+    simplify = FALSE
+  )
+  strong <- list(
+    matrix(c(.45, .05, .05, .45), 2),
+    matrix(c(.01, .49, .49, .01), 2),
+    matrix(c(.25, .25, .25, .25), 2)
+  )
+
+  for (m in c(props, counts, zero_counts, strong)) {
+    expect_equal(tetrachoric_2x2(m), rho(m), tolerance = 1e-6)
+  }
+})
+
+test_that("tetrachoric_2x2() handles empty cells in proportions", {
+  # the maximum likelihood estimate is at the boundary
+  expect_gt(tetrachoric_2x2(matrix(c(0.3, 0, 0.2, 0.5), 2)), 0.9)
+  expect_lt(tetrachoric_2x2(matrix(c(0, 0.3, 0.5, 0.2), 2)), -0.9)
+  expect_no_warning(tetrachoric_2x2(matrix(c(0.3, 0, 0.2, 0.5), 2)))
+
+  expect_identical(tetrachoric_2x2(matrix(0, 2, 2)), NA_real_)
+  expect_identical(tetrachoric_2x2(matrix(c(1, NA, 1, 1), 2)), NA_real_)
+})
+
+test_that("pbvnorm() matches known values", {
+  expect_equal(pbvnorm(0, 0, 0.5), 1 / 3)
+  expect_equal(pbvnorm(0, 0, -0.5), 1 / 6)
+  expect_equal(pbvnorm(1, -0.5, 0), stats::pnorm(1) * stats::pnorm(-0.5))
+  expect_equal(pbvnorm(Inf, 0.3, 0.7), stats::pnorm(0.3))
+  expect_equal(pbvnorm(-Inf, 0.3, 0.7), 0)
+  expect_equal(pbvnorm(0.4, 0.4, 0.999999), stats::pnorm(0.4), tolerance = 1e-3)
 })
 
 test_that("pc_prime follows Johnson & Sinharay (2018, Eqs. 17-18)", {

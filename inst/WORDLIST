@@ -105,6 +105,7 @@ measrdcm
 measrfit
 measr’s
 morphosyntactic
+optimizer's
 pkgdown
 polytomously
 ppp
@@ -112,9 +113,10 @@ pre
 psychometrics
 resave
 rlang
-roxygen
 rstan
 rvars
+stanli
+stanli's
 subtype
 subtypes
 tetrachoric

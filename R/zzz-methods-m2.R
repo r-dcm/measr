@@ -96,7 +96,7 @@ dcm2::fit_m2
   ) |>
     dplyr::mutate(
       dplyr::across(dplyr::starts_with("ci"), ~ round(.x, 4)),
-      !!glue::glue("{ci * 100}% CI") := paste0(
+      !!paste0(ci * 100, "% CI") := paste0(
         "[",
         .data$ci_lower,
         ", ",

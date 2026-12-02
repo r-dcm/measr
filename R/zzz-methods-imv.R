@@ -66,8 +66,8 @@
 #' \eqn{(w_1 - w_0) / w_0}, where \eqn{w_0} and \eqn{w_1} are the coin weights
 #' for the baseline and enhanced models, respectively. Positive values indicate
 #' that the enhanced model provides better predictions than the baseline model.
-#' IMV values are calculated with [imv::imv.binary()], the reference
-#' implementation from the authors of the IMV. The IMV is not symmetric. The
+#' IMV values are calculated following the reference implementation from the
+#' authors of the IMV (the imv package). The IMV is not symmetric. The
 #' model provided to `x` is the baseline model in all of its comparisons. The
 #' first model in `...` is the enhanced model when compared to `x`, and the
 #' baseline model when compared to all other models in `...`, and so on.
@@ -104,22 +104,23 @@
 #' predictive probabilities (i.e., the mean of the predicted probability across
 #' posterior draws).
 #'
-#' Because the IMV is the expected winnings of a bet, values are comparable
-#' across models and data sets. For context, Domingue et al. (2024) found that
-#' predictions from a 1-parameter logistic item response theory model improved
-#' upon predictions from item p-values with an IMV of about 0.1, and a
-#' 2-parameter logistic model improved upon a 1-parameter logistic model with
-#' an IMV of about 0.01.
+#' Because the \acronym{IMV} is the expected winnings of a bet, values are
+#' comparable across models and data sets. For context, Domingue et al. (2024)
+#' found that predictions from a 1-parameter logistic item response theory model
+#' improved upon predictions from item p-values with an \acronym{IMV} of about
+#' 0.1, and a 2-parameter logistic model improved upon a 1-parameter logistic
+#' model with an \acronym{IMV} of about 0.01.
 #'
 #' @concept Bayes
+#' @concept Vigorish
 #'
 #' @return A [tibble][tibble::tibble-package] with one row per model comparison
 #'   and the following columns:
 #'   * `baseline`: The baseline model in the comparison.
 #'   * `enhanced`: The enhanced model in the comparison.
-#'   * `imv`: The estimated IMV.
-#'   * `imv_sd`: Only when `cv = "kfold"`. The standard deviation of the IMV
-#'     across folds.
+#'   * `imv`: The estimated \acronym{IMV}.
+#'   * `imv_sd`: Only when `cv = "kfold"`. The standard deviation of the
+#'     \acronym{IMV} across folds.
 #' @export
 #'
 #' @references Domingue, B. W., Kanopka, K., Kapoor, R., Pohl, S.,
@@ -309,7 +310,7 @@ S7::method(imv, measrdcm) <- function(
       \(rows) {
         # arguments are the observed responses, then the baseline and
         # enhanced predictions
-        imv::imv.binary(
+        imv_binary(
           obs$score[rows],
           all_probs[[pairs[1, i]]][rows],
           all_probs[[pairs[2, i]]][rows]

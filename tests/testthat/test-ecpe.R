@@ -490,25 +490,25 @@ test_that("mcmc requirements error", {
 
 test_that("read/write with cmdstanr", {
   dir <- withr::local_tempdir()
-  file <- fs::file_temp(tmp_dir = dir)
+  file <- tempfile(tmpdir = dir)
 
   # writing -----
   suppressMessages(
     write_measrfit(cmds_ecpe_lcdm, file = file)
   )
-  expect_true(fs::file_exists(fs::path_ext_set(file, "rds")))
+  expect_true(file.exists(paste0(file, ".rds")))
 
   # cmdstanr >= 0.9.0.9002 zero-pads the chain id (e.g., `-01.csv`)
   csv_file <- cmds_ecpe_lcdm@model$output_files()
   expect_length(csv_file, 1)
-  expect_true(fs::file_exists(csv_file))
+  expect_true(file.exists(csv_file))
   expect_identical(
-    fs::path_dir(fs::path_abs(csv_file)),
-    fs::path_dir(fs::path_abs(file))
+    normalize_dir(dirname(csv_file)),
+    normalize_dir(dirname(file))
   )
   expect_match(
-    fs::path_file(csv_file),
-    paste0("^", fs::path_file(file), "-0?1\\.csv$")
+    basename(csv_file),
+    paste0("^", basename(file), "-0?1\\.csv$")
   )
 
   # writing again does not move the already saved output files
@@ -530,7 +530,7 @@ test_that("read/write with cmdstanr", {
   )
 
   check_fit <- check_previous_fit(
-    file = fs::path_ext_set(file, "rds"),
+    file = paste0(file, ".rds"),
     dcm_spec = ecpe_spec,
     clean_data = clean_data,
     stan_mthd = optim(),

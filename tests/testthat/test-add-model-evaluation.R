@@ -19,7 +19,7 @@ test_that("model evaluation works", {
       file = paste0(dir, "/dina")
     )
   )
-  expect_true(fs::file_exists(paste0(dir, "/dina.rds")))
+  expect_true(file.exists(paste0(dir, "/dina.rds")))
 
   # add evaluation pieces ------------------------------------------------------
   expect_true(rlang::is_empty(dina_mod@criteria$aic))

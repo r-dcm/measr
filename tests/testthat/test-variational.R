@@ -225,6 +225,7 @@ test_that("aic and bic error", {
 
 # bayes factors ----------------------------------------------------------------
 test_that("log_mll works", {
+  skip_if_not_installed("bridgesampling")
   err <- rlang::catch_cnd(log_mll(rstn_dina))
   expect_s3_class(err, "rlang_error")
   expect_match(err$message, "must be a model estimated with")
@@ -249,6 +250,7 @@ test_that("log_mll works", {
 })
 
 test_that("log_mll works with rounded simplex draws", {
+  skip_if_not_installed("bridgesampling")
   # more than two classes, so rounded draws of Vc don't sum to exactly 1
   ecpe_spec <- dcm_specify(
     qmatrix = dcmdata::ecpe_qmatrix,
@@ -338,6 +340,7 @@ test_that("invalid log densities are treated as -Inf", {
 })
 
 test_that("log_mll works for models loaded from a file", {
+  skip_if_not_installed("bridgesampling")
   # reading a saved stanfit drops the pointer to the compiled model
   file <- withr::local_tempfile(fileext = ".rds")
   saveRDS(rstn_mdm_dina, file)
@@ -348,6 +351,7 @@ test_that("log_mll works for models loaded from a file", {
 })
 
 test_that("bayes_factor works", {
+  skip_if_not_installed("bridgesampling")
   err <- rlang::catch_cnd(
     bayes_factor(rstn_mdm_dina, rstn_mdm_dina, prior_prob = "a")
   )

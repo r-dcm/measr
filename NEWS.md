@@ -1,120 +1,25 @@
 # measr (development version)
 
-* New `imv()` calculates the InterModel Vigorish (IMV; Domingue et al., 2024,
-  2025) for comparing the predictive accuracy of models (#79). Models are
-  compared to each other and to item p-values using out-of-sample predictions
-  from leave-one-response-out, k-fold cross-validation (stratified by
-  respondent and item), or new respondents. Predictions can be stored with
-  `add_criterion(criterion = "imv")` and are reused in later comparisons.
+## Breaking changes
 
-* Models can now be estimated with the stanli package, a *Stan* interpreter
-  that does not require a C++ toolchain, using `backend = "stanli"` in
-  `dcm_estimate()` (#92). All estimation methods are supported, and all
-  post-estimation functions work with stanli models. Generated quantities
-  (e.g., for `score()` and `loglik_array()`) are calculated with rstan,
-  because stanli does not support standalone generated quantities. With
-  `method = "optim"`, stanli's estimated mode includes the Jacobian
-  adjustment, so estimates can differ from those found with rstan or cmdstanr.
-
-* measr is now compatible with S7 1.0.0. S7 methods are registered with
-  `S7::S7_on_load()`, and measr now requires the development versions of S7
-  and dcmstan.
-
-* Documentation is updated for roxygen2 8.0.0. The help pages for S7 generics
-  (e.g., `reliability()`, `score()`, `fit_ppmc()`) now list the classes with
-  available methods, and method-specific arguments are documented on the
-  generic's help page.
-
-* `write_measrfit()` (used by the `file` argument of `dcm_estimate()`) now
-  recognizes saved *Stan* output files from newer versions of cmdstanr, which
-  zero-pad the chain number in file names.
-
-* Tests and documentation are updated for loo 2.10.0, where `loo_compare()`
-  returns a data frame with a `model` column instead of row names.
-
-* `aic()` and `bic()` now use the log-likelihood at the posterior mode,
-  calculated from the generated quantities `log_lik`, for models estimated
-  with `method = "optim"`. Previously, the `rstan` and `cmdstanr` backends
+* `aic()` and `bic()` now use the log-likelihood at the posterior mode for
+  models estimated with `method = "optim"`, calculated from the generated
+  quantity `log_lik` (#99). Previously, the `rstan` and `cmdstanr` backends
   used the optimizer's objective value, which is the log posterior and
-  includes the priors. AIC and BIC values for these models will therefore
-  differ from those calculated with earlier versions of measr.
+  includes the priors. AIC and BIC values for these models will differ from
+  those calculated with earlier versions of measr. Values stored in a saved
+  model are not updated automatically; use `force = TRUE` in `aic()` and
+  `bic()`, or `add_criterion(overwrite = TRUE)`, to recalculate.
 
-* The number of parameters used to penalize `aic()` and `bic()` no longer
-  counts `lp__` for models estimated with `backend = "cmdstanr"` and
-  `method = "optim"`. AIC and BIC from the `rstan` and `cmdstanr` backends now
-  agree.
-
-* Updates to `log_mll()` and `bayes_factor()` (#77).
-
-* `score()` no longer returns stored respondent estimates when `newdata` is
-  provided (#97).
-
-* `score()` and `add_respondent_estimates()` now warn when stored respondent
-  estimates were calculated with different `probs` than the ones requested.
-
-  * Log marginal likelihoods and Bayes factors are now available for models
-    estimated with `backend = "cmdstanr"`, using `method = "mcmc"` or
-    `method = "variational"`.
-
-  * Fixed an error when models were estimated with `method = "variational"` and
-    a structural model with a simplex parameter (e.g., `unconstrained()`), due
-    to the limited precision of the draws that are written by *Stan*.
-
-  * Fixed an error when models estimated with `backend = "rstan"` were loaded
-    from a file in a new *R* session.
-
-  * `bayes_factor()` now estimates the log marginal likelihood once for each
-    model, so that the Bayes factor and the posterior probabilities are based on
-    the same estimates.
-
-  * Fixed posterior probabilities of `NaN` when there are large differences
-    between the models, or when `prior_prob` is 1.
-
-* `measr_extract()` can now extract respondent classifications.
-
-  * `what = "profile_classification"` returns the most likely profile for each
-    respondent.
-
-  * `what = "attribute_classification"` returns a binary classification for each
-    respondent and attribute, determined by applying a `threshold` to the
-    attribute probabilities. The `threshold` can be a single value for all
-    attributes or a separate value for each attribute.
-
-* `measr_extract(what = "classification_reliability")` gains two arguments.
-  `threshold` specifies the threshold for classifying attributes, and
-  `force = TRUE` calculates new reliability estimates without altering any
-  results stored in the model.
-
-* `measr_extract(what = "probability_reliability")` now returns the point
-  biserial reliability index by default, in addition to the informational
-  reliability index.
-
-* When extracting `"classification_reliability"` or `"probability_reliability"`
-  with `measr_extract()`, `agreement` now accepts the metrics that are
-  always returned (i.e., `"acc"` and `"consist"`, or `"i"` and `"bs"`,
-  respectively). These do not change the output.
-
-* The `map_reliability` accuracy and consistency tables returned by
-  `reliability()` now include a `threshold` column with the threshold used to
-  classify each attribute.
-
-* `reliability()`, `add_reliability()`, and
-  `measr_extract(what = "classification_reliability")` now warn when the stored
-  reliability information was calculated with a different `threshold` than the
-  one requested (including the default of 0.5). The stored results are still
-  used, unless recalculation is requested with `force = TRUE` (or
-  `overwrite = TRUE` for `add_reliability()`). No warning is issued for
-  reliability information stored by previous versions of measr, which did not
-  record the `threshold`.
-
-* Fixed errors in the `map_reliability` statistics returned by `reliability()`.
-  These values will differ from previous versions. Reliability information
-  stored in a saved model is not updated automatically; use
+* `reliability()` now returns correct `map_reliability` statistics (#95). These
+  values will differ from previous versions. Reliability information stored in
+  a saved model is not updated automatically; use
   `add_reliability(overwrite = TRUE)` to recalculate.
 
   * `kappa_a` and `kappa_c` are now calculated as defined by Johnson & Sinharay
     (2018, Eq. 30). Note that the kappa values reported for the ECPE data in
-    that article do not follow Eq. 30, and will not match the values from measr.
+    that article do not follow Eq. 30, and will not match the values from
+    measr.
 
   * `tetra_a` is now the squared tetrachoric correlation, following Johnson &
     Sinharay (2018).
@@ -125,15 +30,129 @@
   * Accuracy and consistency statistics are now correct when `threshold` is a
     named vector in a different order than the attributes in the Q-matrix.
 
-* `score()` now returns the correct respondent identifiers when `newdata` is
-  supplied. Previously, respondents in `newdata` were labeled with identifiers
-  from the data used to estimate the model.
+## New features
 
-* `score()` no longer errors when `newdata` contains only one respondent.
+* `dcm_estimate()` can now estimate models with the stanli package, a *Stan*
+  interpreter that does not require a C++ toolchain, using
+  `backend = "stanli"` (#92). All estimation methods are supported, and all
+  post-estimation functions work with stanli models. Generated quantities
+  (e.g., for `score()` and `loglik_array()`) are calculated with rstan,
+  because stanli does not support standalone generated quantities. With
+  `method = "optim"`, stanli's estimated mode includes the Jacobian
+  adjustment, so estimates can differ from those found with rstan or cmdstanr.
+
+* New `imv()` calculates the InterModel Vigorish (IMV; Domingue et al., 2024,
+  2025) for comparing the predictive accuracy of models (#79). Models are
+  compared to each other and to item p-values using out-of-sample predictions
+  from leave-one-response-out, k-fold cross-validation (stratified by
+  respondent and item), or new respondents. Predictions can be stored with
+  `add_criterion(criterion = "imv")` and are reused in later comparisons.
+
+* `measr_extract()` can now extract respondent classifications (#95).
+
+  * `what = "profile_classification"` returns the most likely profile for each
+    respondent.
+
+  * `what = "attribute_classification"` returns a binary classification for
+    each respondent and attribute, determined by applying a `threshold` to the
+    attribute probabilities. The `threshold` can be a single value for all
+    attributes or a separate value for each attribute.
+
+## Minor improvements and bug fixes
+
+* measr now requires S7 1.0.0 or later and dcmstan 0.1.1 or later (#90).
+
+* The help pages for S7 generics (e.g., `reliability()`, `score()`,
+  `fit_ppmc()`) now list the classes with available methods, and document
+  method-specific arguments (#90).
+
+* Examples and tests are updated for loo 2.10.0, where `loo_compare()` returns
+  a data frame with a `model` column instead of row names (#91).
+
+* `aic()` and `bic()` now agree across the `rstan` and `cmdstanr` backends for
+  models estimated with `method = "optim"`. The number of parameters used for
+  the penalty no longer counts `lp__` for models estimated with
+  `backend = "cmdstanr"` (#99).
+
+* `bayes_factor()` and `log_mll()` have several improvements (#77, #96).
+
+  * Log marginal likelihoods and Bayes factors are now available for models
+    estimated with `backend = "cmdstanr"`, using `method = "mcmc"` or
+    `method = "variational"`.
+
+  * `bayes_factor()` now estimates the log marginal likelihood once for each
+    model, so that the Bayes factor and the posterior probabilities are based
+    on the same estimates.
+
+  * `bayes_factor()` now returns valid posterior probabilities, instead of
+    `NaN`, when there are large differences between the models or when
+    `prior_prob` is 1.
+
+  * `log_mll()` now works with models estimated with `backend = "rstan"` that
+    were loaded from a file in a new *R* session.
+
+  * `log_mll()` now works with models estimated with `method = "variational"`
+    and a structural model with a simplex parameter (e.g., `unconstrained()`).
+    Previously, the limited precision of the draws written by *Stan* caused an
+    error.
+
+* `dcm_estimate()` now recognizes saved *Stan* output files from newer versions
+  of cmdstanr, which zero-pad the chain number in file names, when using the
+  `file` argument (#91).
+
+* `measr_extract()` now accepts the metrics that are always returned in
+  `agreement` when extracting `"classification_reliability"` (`"acc"` and
+  `"consist"`) or `"probability_reliability"` (`"i"` and `"bs"`). These do not
+  change the output (#95).
+
+* `measr_extract(what = "classification_reliability")` gains a `threshold`
+  argument for classifying attributes, and a `force` argument to calculate new
+  reliability estimates without altering any results stored in the model
+  (#95).
+
+* `measr_extract(what = "probability_reliability")` now returns the point
+  biserial reliability index by default, in addition to the informational
+  reliability index (#95).
+
+* `reliability()` now includes a `threshold` column in the `map_reliability`
+  accuracy and consistency tables, with the threshold used to classify each
+  attribute (#95).
+
+* `reliability()`, `add_reliability()`, and
+  `measr_extract(what = "classification_reliability")` now warn when the stored
+  reliability information was calculated with a different `threshold` than the
+  one requested (including the default of 0.5) (#95). The stored results are
+  still used, unless recalculation is requested with `force = TRUE` (or
+  `overwrite = TRUE` for `add_reliability()`). No warning is issued for
+  reliability information stored by previous versions of measr, which did not
+  record the `threshold`.
+
+* `score()` now calculates new respondent estimates when `newdata` is
+  provided, instead of returning the estimates stored in the model
+  (@chenyangsu, #97).
+
+* `score()` now labels respondents in `newdata` with their own identifiers.
+  Previously, they were labeled with identifiers from the data used to
+  estimate the model (#94).
+
+* `score()` now works when `newdata` contains a single respondent (#94).
+
+* `score()` and `add_respondent_estimates()` now warn when stored respondent
+  estimates were calculated with different `probs` than the ones requested
+  (#97).
+
+* measr has fewer dependencies. dtplyr, fs, glue, imv, matrixStats, and psych
+  are no longer imported, and bridgesampling is now suggested. bridgesampling
+  is only needed for `log_mll()`, `bayes_factor()`, and
+  `add_criterion(criterion = "log_mll")`, and you will be prompted to install
+  it if it is missing.
+
+* `fit_ppmc()` is faster when calculating conditional probabilities
+  (`item_fit = "conditional_prob"`).
 
 # measr 2.0.1
 
-* Fix edge case that prevented that prevented the use of data with missing
+* Fix edge case that prevented the use of data with missing
   responses.
 
 * `add_fit()` now automatically saves posterior draws when `method = "ppmc"`.

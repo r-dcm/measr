@@ -1,6 +1,6 @@
 write_measrfit <- function(model, file) {
-  file_path <- fs::path_dir(fs::path_abs(file))
-  file_name <- fs::path_file(fs::path_abs(file))
+  file_path <- normalize_dir(dirname(file))
+  file_name <- basename(file)
 
   if (S7::S7_inherits(model@backend, cmdstanr)) {
     cur_files <- model@model$output_files()
@@ -8,7 +8,7 @@ write_measrfit <- function(model, file) {
     if (!saved_output_files(cur_files, file_path, file_name)) {
       model@model$save_output_files(
         dir = file_path,
-        basename = fs::path_ext_remove(file_name),
+        basename = tools::file_path_sans_ext(file_name),
         timestamp = FALSE,
         random = FALSE
       )
@@ -16,7 +16,7 @@ write_measrfit <- function(model, file) {
   }
   saveRDS(
     model,
-    file = fs::path_ext_set(fs::path(file_path, file_name), ".rds")
+    file = set_file_ext(file.path(file_path, file_name), "rds")
   )
 }
 
@@ -29,12 +29,12 @@ saved_output_files <- function(cur_files, file_path, file_name) {
     return(FALSE)
   }
 
-  prefix <- paste0(fs::path_ext_remove(file_name), "-")
-  cur_names <- fs::path_file(cur_files)
+  prefix <- paste0(tools::file_path_sans_ext(file_name), "-")
+  cur_names <- basename(cur_files)
   ids <- substring(cur_names, nchar(prefix) + 1)
 
   all(
-    fs::path_dir(fs::path_abs(cur_files)) == fs::path_abs(file_path),
+    normalize_dir(dirname(cur_files)) == normalize_dir(file_path),
     startsWith(cur_names, prefix),
     grepl("^[0-9]+\\.csv$", ids)
   )

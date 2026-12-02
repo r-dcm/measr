@@ -95,9 +95,8 @@ S7::method(qmatrix_validation, measrdcm) <- function(
   if (ncol(x@model_spec@qmatrix) == 1) {
     rlang::abort(
       "error_bad_method",
-      message = glue::glue(
-        "The Q-matrix validation method can ",
-        "only be applied to assessments ",
+      message = paste(
+        "The Q-matrix validation method can only be applied to assessments",
         "measuring more than one attribute."
       )
     )
