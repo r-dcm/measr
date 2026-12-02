@@ -74,7 +74,7 @@ calculate_probs_summary <- function(res_list, probs, method, resp_id) {
 
 summarize_probs <- function(res, probs, method, id) {
   summary_names <- colnames(res)[
-    !grepl(glue::glue("{id}|chain|iteration|draw"), colnames(res))
+    !grepl(paste0(id, "|chain|iteration|draw"), colnames(res))
   ]
   type <- dplyr::if_else(
     all(grepl("\\[[0-1,]+\\]", summary_names)),

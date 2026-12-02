@@ -66,8 +66,8 @@
 #' \eqn{(w_1 - w_0) / w_0}, where \eqn{w_0} and \eqn{w_1} are the coin weights
 #' for the baseline and enhanced models, respectively. Positive values indicate
 #' that the enhanced model provides better predictions than the baseline model.
-#' IMV values are calculated with [imv::imv.binary()], the reference
-#' implementation from the authors of the IMV. The IMV is not symmetric. The
+#' IMV values are calculated following the reference implementation from the
+#' authors of the IMV (the imv package). The IMV is not symmetric. The
 #' model provided to `x` is the baseline model in all of its comparisons. The
 #' first model in `...` is the enhanced model when compared to `x`, and the
 #' baseline model when compared to all other models in `...`, and so on.
@@ -310,7 +310,7 @@ S7::method(imv, measrdcm) <- function(
       \(rows) {
         # arguments are the observed responses, then the baseline and
         # enhanced predictions
-        imv::imv.binary(
+        imv_binary(
           obs$score[rows],
           all_probs[[pairs[1, i]]][rows],
           all_probs[[pairs[2, i]]][rows]

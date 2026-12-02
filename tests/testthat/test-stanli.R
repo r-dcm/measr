@@ -278,6 +278,7 @@ test_that("aic and bic use the generated quantities log-likelihood", {
 })
 
 test_that("log_mll and bayes_factor work", {
+  skip_if_not_installed("bridgesampling")
   # proposal draws outside the uniform prior bounds have infinite log density
   lcdm_mll <- suppressWarnings(log_mll(stli_mdm_lcdm))
   expect_type(lcdm_mll, "double")
@@ -442,7 +443,9 @@ test_that("stanli models can be saved and reloaded", {
   )
   expect_equal(loglik(reloaded), loglik(saved))
   expect_s3_class(loo(reloaded), "psis_loo")
-  expect_true(is.finite(suppressWarnings(log_mll(reloaded))))
+  if (rlang::is_installed("bridgesampling")) {
+    expect_true(is.finite(suppressWarnings(log_mll(reloaded))))
+  }
 
   # a changed backend triggers a refit
   prev <- read_measrfit(file)

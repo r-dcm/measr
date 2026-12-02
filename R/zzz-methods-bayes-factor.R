@@ -77,6 +77,10 @@ S7::method(log_mll, measrdcm) <- function(x, force = FALSE) {
   }
 
   check_log_mll(x, arg = rlang::caller_arg(x))
+  rlang::check_installed(
+    "bridgesampling",
+    reason = "to calculate the log marginal likelihood."
+  )
 
   log_density <- rstan_log_density(x)
   log_marg_lik <- if (
@@ -111,10 +115,10 @@ check_log_mll <- function(x, arg, call = rlang::caller_env()) {
   }
 
   cli::cli_abort(
-    glue::glue(
-      "{{.arg {arg}}} must be a model estimated with ",
-      "{{.code method = \"mcmc\"}} or {{.code method = \"variational\"}} to ",
-      "calculate the marginal likelihood"
+    paste(
+      "{.arg {arg}} must be a model estimated with {.code method = \"mcmc\"}",
+      "or {.code method = \"variational\"} to calculate the marginal",
+      "likelihood"
     ),
     call = call
   )

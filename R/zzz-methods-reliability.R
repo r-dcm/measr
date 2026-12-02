@@ -69,7 +69,6 @@
 #'   models. *Journal of Educational and Behavioral Statistics, 45*(1), 5-31.
 #'   \doi{10.3102/1076998619864550}
 #'
-#' @importFrom psych tetrachoric
 #' @export
 #' @examplesIf measr_examples()
 #' rstn_mdm_lcdm <- dcm_estimate(
@@ -178,7 +177,7 @@ S7::method(reliability, measrdcm) <- function(
       2,
       2
     )
-    rho_tb <- psych::tetrachoric(m)$rho
+    rho_tb <- tetrachoric_2x2(m)
     rho_bs <- m[2, 2] / (m[2, 2] + m[2, 1]) - m[1, 2] / (m[1, 1] + m[1, 2])
     ind_info <- ifelse(
       .5 - abs(v - .5) < 1e-12,

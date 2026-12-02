@@ -92,9 +92,10 @@ collect_models <- function(
   } else if (length(model_names) != length(all_models)) {
     rdcmchecks::abort_bad_argument(
       arg = "model_names",
-      must = glue::glue(
-        "be of length {length(all_models)}, ",
-        "the same as the number of models provided"
+      must = paste0(
+        "be of length ",
+        length(all_models),
+        ", the same as the number of models provided"
       ),
       not = length(model_names),
       call = call

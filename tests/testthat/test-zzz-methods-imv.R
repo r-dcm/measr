@@ -1,13 +1,31 @@
 # imv values -------------------------------------------------------------------
-test_that("imv.binary takes the baseline before the enhanced predictions", {
+test_that("imv_binary() matches the imv reference implementation", {
   # toy example from Domingue et al. (2025), Supporting Information S1-II.1
   x <- c(0, 0, 1, 1, 0, rep(1, 4), 0, 1, 1, 1, 0, 1, 1, 1, 0, rep(1, 12), 0)
   x <- c(x, rep(1, 40 - length(x)))
   p0 <- rep(0.55, 40)
   p1 <- c(rep(0.5, 20), rep(0.9, 20))
 
-  expect_equal(imv::imv.binary(x, p0, p1), 0.237229, tolerance = 1e-6)
-  expect_lt(imv::imv.binary(x, p1, p0), 0)
+  # reference values are from imv::imv.binary() (imv 0.3)
+  expect_equal(imv_binary(x, p0, p1), 0.2372291318, tolerance = 1e-8)
+  expect_equal(imv_binary(x, p1, p0), -0.1917422778, tolerance = 1e-8)
+  expect_identical(imv_binary(x, p1, p1), 0)
+
+  # predictions of exactly 0 and 1 (including wrong ones) are bounded
+  p1_extreme <- p1
+  p1_extreme[c(1, 2, 5)] <- 0
+  p1_extreme[c(3, 4, 10)] <- 1
+  expect_equal(imv_binary(x, p0, p1_extreme), 0.09088846674, tolerance = 1e-8)
+})
+
+test_that("row_log_sum_exp() is stable", {
+  x <- matrix(c(-1, 0, 2, -3, 0.5, 1), nrow = 2)
+  expect_equal(row_log_sum_exp(x), log(rowSums(exp(x))))
+
+  big <- matrix(c(-1000, -1001, 1000, 999), nrow = 2, byrow = TRUE)
+  expect_equal(row_log_sum_exp(big), c(-1000, 1000) + log1p(exp(-1)))
+
+  expect_identical(row_log_sum_exp(matrix(-Inf, 1, 3)), -Inf)
 })
 
 # predictions ------------------------------------------------------------------
@@ -248,9 +266,9 @@ test_that("imv compares models to each other and to item p-values", {
   expect_equal(
     res$imv,
     c(
-      imv::imv.binary(dina_preds$score, dina_preds$item_prob, dina_preds$prob),
-      imv::imv.binary(dina_preds$score, dina_preds$item_prob, dino_preds$prob),
-      imv::imv.binary(dina_preds$score, dina_preds$prob, dino_preds$prob)
+      imv_binary(dina_preds$score, dina_preds$item_prob, dina_preds$prob),
+      imv_binary(dina_preds$score, dina_preds$item_prob, dino_preds$prob),
+      imv_binary(dina_preds$score, dina_preds$prob, dino_preds$prob)
     )
   )
 

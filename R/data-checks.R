@@ -11,22 +11,22 @@ check_file <- function(
     return(character())
   }
 
-  directory <- fs::path_dir(x)
-  if (!fs::dir_exists(directory) && !create_dir) {
+  directory <- dirname(x)
+  if (!dir.exists(directory) && !create_dir) {
     rdcmchecks::abort_bad_argument(
       arg = arg,
       must = "be an existing directory",
       call = call
     )
-  } else if (!fs::dir_exists(directory) && create_dir) {
-    fs::dir_create(directory)
+  } else if (!dir.exists(directory) && create_dir) {
+    dir.create(directory, recursive = TRUE)
   }
 
   if (!is.null(ext)) {
-    x <- fs::path_ext_set(x, ext = ext)
+    x <- set_file_ext(x, ext = ext)
   }
 
-  if (check_file && !fs::file_exists(x)) {
+  if (check_file && !file.exists(x)) {
     rdcmchecks::abort_bad_argument(
       arg = arg,
       must = "be an existing file",
@@ -35,4 +35,15 @@ check_file <- function(
   }
 
   return(x)
+}
+
+# Replace the extension of a file path (or add one if there is none)
+set_file_ext <- function(x, ext) {
+  paste0(tools::file_path_sans_ext(x), ".", sub("^\\.", "", ext))
+}
+
+# Absolute path to a directory, with forward slashes, so paths to the same
+# directory can be compared
+normalize_dir <- function(x) {
+  normalizePath(x, winslash = "/", mustWork = FALSE)
 }

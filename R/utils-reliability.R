@@ -218,7 +218,7 @@ reli_table_stats <- function(tbl, zero_small = FALSE, square_tetra = FALSE) {
     tp <- m[2, 2] / sum(m[, 2])
     tn <- m[1, 1] / sum(m[, 1])
     mx <- max(apply(m / sum(m), 2, sum))
-    tetra <- psych::tetrachoric(m)$rho
+    tetra <- tetrachoric_2x2(m)
     c(
       agreement = agreement,
       lambda = (agreement - mx) / (1 - mx),
@@ -392,4 +392,55 @@ check_reli_threshold <- function(
     call = call
   )
   invisible(FALSE)
+}
+
+# Tetrachoric correlation for a 2 x 2 table of counts or proportions. This
+# follows `psych::tetrachoric()` for a 2 x 2 table: if the table holds counts
+# (sums to more than 1), empty cells are replaced with `correct`, the
+# thresholds are set from the marginal proportions, and the correlation is
+# the maximum likelihood estimate given the thresholds. Unlike psych, empty
+# cells in a table of proportions contribute nothing to the likelihood (rather
+# than `0 * log(0) = NaN`), so the estimate approaches -1 or 1 as it should.
+tetrachoric_2x2 <- function(tab, correct = 0.5) {
+  if (anyNA(tab) || sum(tab) <= 0) {
+    return(NA_real_)
+  }
+  if (sum(tab) > 1 && min(tab) == 0 && correct > 0) {
+    tab[tab == 0] <- correct
+  }
+
+  tab <- tab / sum(tab)
+  row_cut <- stats::qnorm(colSums(tab))[1]
+  col_cut <- stats::qnorm(rowSums(tab))[1]
+
+  neg_loglik <- function(rho) {
+    p11 <- pbvnorm(row_cut, col_cut, rho)
+    p <- matrix(0, 2, 2)
+    p[1, 1] <- p11
+    p[2, 1] <- stats::pnorm(row_cut) - p11
+    p[1, 2] <- stats::pnorm(col_cut) - p11
+    p[2, 2] <- 1 - stats::pnorm(row_cut) - p[1, 2]
+    p <- pmax(p, .Machine$double.xmin)
+    -sum(tab[tab > 0] * log(p[tab > 0]))
+  }
+
+  stats::optimize(neg_loglik, interval = c(-1, 1))$minimum
+}
+
+# Standard bivariate normal CDF, P(X <= h, Y <= k) with correlation `rho`.
+# Uses Phi2(h, k, rho) = Phi(h) * Phi(k) + integral from 0 to rho of
+# phi2(h, k, r) dr, with r = sin(theta) so the integrand is bounded as rho
+# approaches -1 or 1.
+pbvnorm <- function(h, k, rho) {
+  independent <- stats::pnorm(h) * stats::pnorm(k)
+  if (!is.finite(h) || !is.finite(k) || rho == 0) {
+    return(independent)
+  }
+
+  integrand <- function(theta) {
+    exp(-(h^2 + k^2 - 2 * h * k * sin(theta)) / (2 * cos(theta)^2))
+  }
+  integral <- stats::integrate(integrand, 0, asin(rho), rel.tol = 1e-10)
+
+  independent + integral$value / (2 * pi)
 }

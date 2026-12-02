@@ -42,11 +42,17 @@ predict_responses <- function(pi, log_vc, cond, target = NULL, num_resp) {
   }
 
   # normalize to posterior class probabilities
-  target_post <- exp(
-    target_log_post - matrixStats::rowLogSumExps(target_log_post)
-  )
+  target_post <- exp(target_log_post - row_log_sum_exp(target_log_post))
 
   rowSums(target_post * pi[target_item, , drop = FALSE])
+}
+
+# Numerically stable `log(rowSums(exp(x)))`. Rows where every value is `-Inf`
+# return `-Inf`.
+row_log_sum_exp <- function(x) {
+  row_max <- apply(x, 1, max)
+  shift <- ifelse(is.finite(row_max), row_max, 0)
+  shift + log(rowSums(exp(x - shift)))
 }
 
 # Average predicted probabilities over all draws of `pi` (a draws x items x
@@ -392,4 +398,36 @@ check_refit_args <- function(refit_args, call = rlang::caller_env()) {
   }
 
   invisible(refit_args)
+}
+
+# imv values -------------------------------------------------------------------
+# The IMV for binary outcomes (Domingue et al., 2025), following the reference
+# implementation in `imv::imv.binary()` (MIT license). Predictions are bounded
+# to [`sigma`, 1 - `sigma`], and the mean log-likelihood of the observed
+# responses `y` under each set of predictions is converted to the weight of a
+# coin with the same expected log-likelihood. The IMV of the enhanced
+# predictions `p1` relative to the baseline predictions `p0` is then
+# `(w1 - w0) / w0`.
+imv_binary <- function(y, p0, p1, sigma = 1e-4) {
+  w0 <- imv_coin_weight(imv_mean_lik(y, p0, sigma))
+  w1 <- imv_coin_weight(imv_mean_lik(y, p1, sigma))
+
+  (w1 - w0) / w0
+}
+
+# Geometric mean of the likelihood of each response
+imv_mean_lik <- function(y, p, sigma) {
+  p <- pmin(pmax(p, sigma), 1 - sigma)
+  exp(mean(log(p) * y + log(1 - p) * (1 - y)))
+}
+
+# Weight, w, of a coin whose expected log-likelihood,
+# w * log(w) + (1 - w) * log(1 - w), equals `log(lik)`
+imv_coin_weight <- function(lik) {
+  stats::nlminb(
+    0.5,
+    function(w) abs(w * log(w) + (1 - w) * log(1 - w) - log(lik)),
+    lower = 0.001,
+    upper = 0.999
+  )$par
 }

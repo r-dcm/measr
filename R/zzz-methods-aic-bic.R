@@ -65,10 +65,11 @@ S7::method(aic, measrdcm) <- function(x, force = FALSE) {
   }
 
   if (!S7::S7_inherits(x@method, optim)) {
+    arg <- rlang::caller_arg(x)
     cli::cli_abort(
-      glue::glue(
-        "{{.arg {rlang::caller_arg(x)}}} must be a model estimated ",
-        "with {{.code method = \"optim\"}} to calculate the AIC"
+      paste(
+        "{.arg {arg}} must be a model estimated with",
+        "{.code method = \"optim\"} to calculate the AIC"
       )
     )
   }
@@ -86,10 +87,11 @@ S7::method(bic, measrdcm) <- function(x, force = FALSE) {
   }
 
   if (!S7::S7_inherits(x@method, optim)) {
+    arg <- rlang::caller_arg(x)
     cli::cli_abort(
-      glue::glue(
-        "{{.arg {rlang::caller_arg(x)}}} must be a model estimated ",
-        "with {{.code method = \"optim\"}} to calculate the BIC"
+      paste(
+        "{.arg {arg}} must be a model estimated with",
+        "{.code method = \"optim\"} to calculate the BIC"
       )
     )
   }

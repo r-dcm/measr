@@ -141,6 +141,15 @@
   estimates were calculated with different `probs` than the ones requested
   (#97).
 
+* measr has fewer dependencies. dtplyr, fs, glue, imv, matrixStats, and psych
+  are no longer imported, and bridgesampling is now suggested. bridgesampling
+  is only needed for `log_mll()`, `bayes_factor()`, and
+  `add_criterion(criterion = "log_mll")`, and you will be prompted to install
+  it if it is missing.
+
+* `fit_ppmc()` is faster when calculating conditional probabilities
+  (`item_fit = "conditional_prob"`).
+
 # measr 2.0.1
 
 * Fix edge case that prevented the use of data with missing

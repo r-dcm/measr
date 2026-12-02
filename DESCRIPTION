@@ -30,21 +30,14 @@ BugReports: https://github.com/r-dcm/measr/issues
 Depends:
     R (>= 4.1.0)
 Imports:
-    bridgesampling,
     cli,
     dcm2,
     dcmstan (>= 0.1.1),
     dplyr (>= 1.1.1),
-    dtplyr,
-    fs,
-    glue,
-    imv,
     lifecycle,
     loo,
-    matrixStats,
     methods,
     posterior,
-    psych,
     Rcpp (>= 0.12.0),
     RcppParallel (>= 5.0.1),
     rdcmchecks (>= 0.1.1),
@@ -64,9 +57,11 @@ LinkingTo:
     rstan (>= 2.26.0),
     StanHeaders (>= 2.26.0)
 Suggests:
+    bridgesampling,
     cmdstanr (>= 0.4.0),
     dcmdata,
     knitr,
+    psych,
     rmarkdown,
     roxygen2,
     spelling,
@@ -74,7 +69,7 @@ Suggests:
     testthat (>= 3.1.9)
 Additional_repositories: https://stan-dev.r-universe.dev, https://seantalts.r-universe.dev
 Config/testthat/edition: 3
-Config/Needs/website: r-dcm/rdcmtemplate, wjakethompson/wjake, showtext, ggdist, english
+Config/Needs/website: r-dcm/rdcmtemplate, wjakethompson/wjake, showtext, ggdist, english, glue
 Config/Needs/documentation: openpharma/roxylint, doclisting
 Config/roxylint: list(linters = roxylint::tidy)	
 Encoding: UTF-8
