@@ -81,9 +81,9 @@ and the following columns:
 \itemize{
 \item \code{baseline}: The baseline model in the comparison.
 \item \code{enhanced}: The enhanced model in the comparison.
-\item \code{imv}: The estimated IMV.
-\item \code{imv_sd}: Only when \code{cv = "kfold"}. The standard deviation of the IMV
-across folds.
+\item \code{imv}: The estimated \acronym{IMV}.
+\item \code{imv_sd}: Only when \code{cv = "kfold"}. The standard deviation of the
+\acronym{IMV} across folds.
 }
 }
 \description{
@@ -144,12 +144,12 @@ For models estimated with a method that results in posterior distributions
 predictive probabilities (i.e., the mean of the predicted probability across
 posterior draws).
 
-Because the IMV is the expected winnings of a bet, values are comparable
-across models and data sets. For context, Domingue et al. (2024) found that
-predictions from a 1-parameter logistic item response theory model improved
-upon predictions from item p-values with an IMV of about 0.1, and a
-2-parameter logistic model improved upon a 1-parameter logistic model with
-an IMV of about 0.01.
+Because the \acronym{IMV} is the expected winnings of a bet, values are
+comparable across models and data sets. For context, Domingue et al. (2024)
+found that predictions from a 1-parameter logistic item response theory model
+improved upon predictions from item p-values with an \acronym{IMV} of about
+0.1, and a 2-parameter logistic model improved upon a 1-parameter logistic
+model with an \acronym{IMV} of about 0.01.
 }
 \section{Methods}{
 \code{imv()} is an S7 generic with methods available for the following classes:
@@ -204,3 +204,4 @@ accuracy with binary outcomes. \emph{PLOS ONE, 20}(3), e0316491.
 \doi{10.1371/journal.pone.0316491}
 }
 \concept{Bayes}
+\concept{Vigorish}

@@ -109,5 +109,6 @@ model <- dcm_estimate(
 \concept{Bayesian}
 \concept{Cmd}
 \concept{DCM}
+\concept{Jacobian}
 \concept{Model}
 \concept{Stan}

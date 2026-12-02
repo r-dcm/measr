@@ -15,6 +15,7 @@
 #' @importFrom RcppParallel RcppParallelLibs
 #' @importFrom bridgesampling bridge_sampler
 #' @importFrom tibble tibble
+#' @importFrom imv imv.binary
 #' @useDynLib measr, .registration = TRUE
 ## usethis namespace: end
 NULL

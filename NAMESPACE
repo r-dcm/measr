@@ -101,6 +101,7 @@ importFrom(dcmstan,
   unconstrained
 )
 importFrom(glue,glue)
+importFrom(imv,imv.binary)
 importFrom(lifecycle,deprecated)
 importFrom(loo,
   loo,

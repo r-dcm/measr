@@ -63,6 +63,7 @@
 #' @concept Stan
 #' @concept Cmd
 #' @concept Model
+#' @concept Jacobian
 #'
 #' @returns A [`measrdcm`][measrdcm()] S7 object.
 #' @export

@@ -104,22 +104,23 @@
 #' predictive probabilities (i.e., the mean of the predicted probability across
 #' posterior draws).
 #'
-#' Because the IMV is the expected winnings of a bet, values are comparable
-#' across models and data sets. For context, Domingue et al. (2024) found that
-#' predictions from a 1-parameter logistic item response theory model improved
-#' upon predictions from item p-values with an IMV of about 0.1, and a
-#' 2-parameter logistic model improved upon a 1-parameter logistic model with
-#' an IMV of about 0.01.
+#' Because the \acronym{IMV} is the expected winnings of a bet, values are
+#' comparable across models and data sets. For context, Domingue et al. (2024)
+#' found that predictions from a 1-parameter logistic item response theory model
+#' improved upon predictions from item p-values with an \acronym{IMV} of about
+#' 0.1, and a 2-parameter logistic model improved upon a 1-parameter logistic
+#' model with an \acronym{IMV} of about 0.01.
 #'
 #' @concept Bayes
+#' @concept Vigorish
 #'
 #' @return A [tibble][tibble::tibble-package] with one row per model comparison
 #'   and the following columns:
 #'   * `baseline`: The baseline model in the comparison.
 #'   * `enhanced`: The enhanced model in the comparison.
-#'   * `imv`: The estimated IMV.
-#'   * `imv_sd`: Only when `cv = "kfold"`. The standard deviation of the IMV
-#'     across folds.
+#'   * `imv`: The estimated \acronym{IMV}.
+#'   * `imv_sd`: Only when `cv = "kfold"`. The standard deviation of the
+#'     \acronym{IMV} across folds.
 #' @export
 #'
 #' @references Domingue, B. W., Kanopka, K., Kapoor, R., Pohl, S.,
