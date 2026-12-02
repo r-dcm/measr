@@ -71,7 +71,8 @@ Additional_repositories: https://stan-dev.r-universe.dev, https://seantalts.r-un
 Config/testthat/edition: 3
 Config/Needs/website: r-dcm/rdcmtemplate, wjakethompson/wjake, showtext, ggdist, english, glue
 Config/Needs/documentation: openpharma/roxylint, doclisting
-Config/roxylint: list(linters = roxylint::tidy)	
+Config/roxylint: list(linters = roxylint::tidy)
+X-schema.org-keywords: cdm, cognitive-diagnosis, cognitive-diagnositc-models, dcm, diagnostic-classification-models, psychometrics
 Encoding: UTF-8
 Language: en-US
 LazyData: true
