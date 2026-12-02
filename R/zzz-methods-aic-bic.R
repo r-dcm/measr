@@ -65,7 +65,7 @@ S7::method(aic, measrdcm) <- function(x, force = FALSE) {
   }
 
   if (!S7::S7_inherits(x@method, optim)) {
-    arg <- rlang::caller_arg(x)
+    arg <- rlang::caller_arg(x) # nolint: object_usage_linter.
     cli::cli_abort(
       paste(
         "{.arg {arg}} must be a model estimated with",
@@ -87,7 +87,7 @@ S7::method(bic, measrdcm) <- function(x, force = FALSE) {
   }
 
   if (!S7::S7_inherits(x@method, optim)) {
-    arg <- rlang::caller_arg(x)
+    arg <- rlang::caller_arg(x) # nolint: object_usage_linter.
     cli::cli_abort(
       paste(
         "{.arg {arg}} must be a model estimated with",

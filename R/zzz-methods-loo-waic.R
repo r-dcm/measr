@@ -45,7 +45,7 @@ loo::loo_compare
   }
 
   if (S7::S7_inherits(x@method, optim)) {
-    arg <- rlang::caller_arg(x)
+    arg <- rlang::caller_arg(x) # nolint: object_usage_linter.
     cli::cli_abort(
       paste(
         "{.arg {arg}} must be estimated with a method that supports",
@@ -67,7 +67,7 @@ loo::loo_compare
   }
 
   if (S7::S7_inherits(x@method, optim)) {
-    arg <- rlang::caller_arg(x)
+    arg <- rlang::caller_arg(x) # nolint: object_usage_linter.
     cli::cli_abort(
       paste(
         "{.arg {arg}} must be estimated with a method that supports",
