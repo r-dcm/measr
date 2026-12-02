@@ -82,6 +82,7 @@ Youden's
 al
 biserial
 blatent
+bridgesampling
 cmdstanr
 codecov
 dcmdata
@@ -91,14 +92,18 @@ dichotomously
 dina
 doi
 dplyr
+dtplyr
 et
 examinee
 extensibility
+fs
 funder
 generalizability
 ggplot
 hmcdm
+imv
 lifecycle
+matrixStats
 mcmc
 measr's
 measrdcm
