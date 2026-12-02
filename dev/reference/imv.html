@@ -178,9 +178,9 @@ is <code>FALSE</code>.</p></dd>
     <p>A <a href="https://tibble.tidyverse.org/reference/tibble-package.html" class="external-link">tibble</a> with one row per model comparison
 and the following columns:</p><ul><li><p><code>baseline</code>: The baseline model in the comparison.</p></li>
 <li><p><code>enhanced</code>: The enhanced model in the comparison.</p></li>
-<li><p><code>imv</code>: The estimated IMV.</p></li>
-<li><p><code>imv_sd</code>: Only when <code>cv = "kfold"</code>. The standard deviation of the IMV
-across folds.</p></li>
+<li><p><code>imv</code>: The estimated <acronym>IMV</acronym>.</p></li>
+<li><p><code>imv_sd</code>: Only when <code>cv = "kfold"</code>. The standard deviation of the
+<acronym>IMV</acronym> across folds.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -193,8 +193,8 @@ IMV for an enhanced model relative to a baseline model is then
 \((w_1 - w_0) / w_0\), where \(w_0\) and \(w_1\) are the coin weights
 for the baseline and enhanced models, respectively. Positive values indicate
 that the enhanced model provides better predictions than the baseline model.
-IMV values are calculated with <code><a href="https://rdrr.io/pkg/imv/man/imv.binary.html" class="external-link">imv::imv.binary()</a></code>, the reference
-implementation from the authors of the IMV. The IMV is not symmetric. The
+IMV values are calculated following the reference implementation from the
+authors of the IMV (the imv package). The IMV is not symmetric. The
 model provided to <code>x</code> is the baseline model in all of its comparisons. The
 first model in <code>...</code> is the enhanced model when compared to <code>x</code>, and the
 baseline model when compared to all other models in <code>...</code>, and so on.</p>
@@ -226,12 +226,12 @@ probabilities calculated from all of their other responses.</p></li>
 (e.g., "mcmc", "variational"), predicted probabilities are the posterior
 predictive probabilities (i.e., the mean of the predicted probability across
 posterior draws).</p>
-<p>Because the IMV is the expected winnings of a bet, values are comparable
-across models and data sets. For context, Domingue et al. (2024) found that
-predictions from a 1-parameter logistic item response theory model improved
-upon predictions from item p-values with an IMV of about 0.1, and a
-2-parameter logistic model improved upon a 1-parameter logistic model with
-an IMV of about 0.01.</p>
+<p>Because the <acronym>IMV</acronym> is the expected winnings of a bet, values are
+comparable across models and data sets. For context, Domingue et al. (2024)
+found that predictions from a 1-parameter logistic item response theory model
+improved upon predictions from item p-values with an <acronym>IMV</acronym> of about
+0.1, and a 2-parameter logistic model improved upon a 1-parameter logistic
+model with an <acronym>IMV</acronym> of about 0.01.</p>
     </div>
     <div class="section level2">
     <h2 id="methods">Methods<a class="anchor" aria-label="anchor" href="#methods"></a></h2>

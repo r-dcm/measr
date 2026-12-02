@@ -143,13 +143,12 @@ log-likelihood is equal to the mean log-likelihood (Domingue et al.,
 model is then \\(w_1 - w_0) / w_0\\, where \\w_0\\ and \\w_1\\ are the
 coin weights for the baseline and enhanced models, respectively.
 Positive values indicate that the enhanced model provides better
-predictions than the baseline model. IMV values are calculated with
-[`imv::imv.binary()`](https://rdrr.io/pkg/imv/man/imv.binary.html), the
-reference implementation from the authors of the IMV. The IMV is not
-symmetric. The model provided to `x` is the baseline model in all of its
-comparisons. The first model in `...` is the enhanced model when
-compared to `x`, and the baseline model when compared to all other
-models in `...`, and so on.
+predictions than the baseline model. IMV values are calculated following
+the reference implementation from the authors of the IMV (the imv
+package). The IMV is not symmetric. The model provided to `x` is the
+baseline model in all of its comparisons. The first model in `...` is
+the enhanced model when compared to `x`, and the baseline model when
+compared to all other models in `...`, and so on.
 
 Because the IMV is based on the unadjusted likelihood, it will favor
 more complex models when calculated with the same data used to estimate
