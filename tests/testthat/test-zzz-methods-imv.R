@@ -303,6 +303,8 @@ test_that("imv compares models to each other and to item p-values", {
 })
 
 test_that("imv works with k-fold cross-validation", {
+  skip_on_cran()
+
   res <- imv(
     rstn_dina,
     dino_on_dina,
@@ -391,6 +393,8 @@ test_that("imv predictions can be stored and reused", {
 })
 
 test_that("stored k-fold predictions are reused with the same seed", {
+  skip_on_cran()
+
   kfold_args <- list(precompiled = stanmodels$test_dina)
   cached_dina <- add_criterion(
     rstn_dina,
