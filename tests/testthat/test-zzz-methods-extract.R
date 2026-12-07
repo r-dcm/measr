@@ -110,7 +110,7 @@ test_that("extract attribute classifications", {
   att_prob <- measr_extract(rstn_dino, "attribute_prob")
 
   # single threshold applied to all attributes (default 0.5)
-  att_class <- measr_extract(rstn_dino, "attribute_classification")
+  att_class <- measr_extract(rstn_dino_scored, "attribute_classification")
   expect_equal(names(att_class), c("resp_id", att_names))
   expect_equal(att_class$resp_id, att_prob$resp_id)
   for (att in att_names) {
@@ -121,7 +121,7 @@ test_that("extract attribute classifications", {
   # unnamed vector applied in q-matrix order
   thr <- c(0.2, 0.9, 0.3, 0.8)
   att_class <- measr_extract(
-    rstn_dino,
+    rstn_dino_scored,
     "attribute_classification",
     threshold = thr
   )
@@ -136,7 +136,7 @@ test_that("extract attribute classifications", {
   thr_reversed <- rlang::set_names(rev(thr), rev(att_names))
   expect_equal(
     measr_extract(
-      rstn_dino,
+      rstn_dino_scored,
       "attribute_classification",
       threshold = thr_reversed
     ),
@@ -145,19 +145,19 @@ test_that("extract attribute classifications", {
 
   # threshold validation
   err <- rlang::catch_cnd(measr_extract(
-    rstn_dino,
+    rstn_dino_scored,
     "attribute_classification",
     threshold = c(att1 = 0.5, asdf = 0.8, test = 0.7, att4 = 0.5)
   ))
   expect_match(err$message, "unknown attribute names")
   err <- rlang::catch_cnd(measr_extract(
-    rstn_dino,
+    rstn_dino_scored,
     "attribute_classification",
     threshold = c(0.5, 0.8)
   ))
   expect_match(err$message, "must be length 1 or 4")
   err <- rlang::catch_cnd(measr_extract(
-    rstn_dino,
+    rstn_dino_scored,
     "attribute_classification",
     threshold = "a"
   ))
@@ -167,11 +167,16 @@ test_that("extract attribute classifications", {
 test_that("extract profile classifications", {
   class_names <- dplyr::pull(profile_labels(4), "class")
 
-  for (model in list(rstn_dina, rstn_dino)) {
-    class_prob <- measr_extract(model, "class_prob")
+  models <- list(
+    list(unscored = rstn_dina, scored = rstn_dina_scored),
+    list(unscored = rstn_dino, scored = rstn_dino_scored)
+  )
+
+  for (model in models) {
+    class_prob <- measr_extract(model$unscored, "class_prob")
     prob_mat <- as.matrix(class_prob[, class_names])
 
-    prof_class <- measr_extract(model, "profile_classification")
+    prof_class <- measr_extract(model$scored, "profile_classification")
     expect_equal(names(prof_class), c("resp_id", "class"))
     expect_equal(prof_class$resp_id, class_prob$resp_id)
     expect_equal(

@@ -202,7 +202,7 @@ test_that("score 1 row", {
 })
 
 test_that("score new data ignores cached respondent estimates", {
-  mod <- add_respondent_estimates(rstn_dina)
+  mod <- rstn_dina_scored
 
   newdata_10 <- dplyr::slice_sample(dina_data, n = 10) |>
     dplyr::mutate(id = paste0("nd_", seq_len(dplyr::n()))) |>
@@ -243,7 +243,7 @@ test_that("score new data ignores cached respondent estimates", {
 })
 
 test_that("stored optim estimates do not check probs", {
-  mod <- add_respondent_estimates(rstn_dina)
+  mod <- rstn_dina_scored
 
   expect_no_warning(preds <- score(mod, probs = c(0.1, 0.9)))
   expect_identical(preds, mod@respondent_estimates)

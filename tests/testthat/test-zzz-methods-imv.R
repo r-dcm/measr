@@ -200,6 +200,8 @@ test_that("folds are repaired for sparse respondents and items", {
 })
 
 test_that("k-fold predictions refit the model to each fold", {
+  skip_on_cran()
+
   refit_data <- list()
   real_estimate <- dcm_estimate
   local_mocked_bindings(

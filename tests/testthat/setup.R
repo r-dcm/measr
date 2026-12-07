@@ -36,3 +36,10 @@ out <- capture.output(
     )
   )
 )
+
+# Copies with stored respondent estimates, for tests that only need cached
+# estimates. Scoring is slow, so reusing these keeps CRAN check time down.
+# `rstn_dina` and `rstn_dino` are left without estimates so tests can still
+# check that estimates are calculated when they're missing.
+rstn_dina_scored <- add_respondent_estimates(rstn_dina)
+rstn_dino_scored <- add_respondent_estimates(rstn_dino)
