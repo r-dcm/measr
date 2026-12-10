@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">measr</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.0.1.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">2.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-news"><li><h6 class="dropdown-header" data-toc-skip>Releases</h6></li>
+    <li><a class="external-link dropdown-item" href="https://r-dcm.org/blog/2026-12-measr-2.1.0/">Version 2.1.0</a></li>
     <li><a class="external-link dropdown-item" href="https://r-dcm.org/blog/2026-01-measr-2.0.0/">Version 2.0.0</a></li>
     <li><a class="external-link dropdown-item" href="https://r-dcm.org/blog/2024-02-measr-1.0.0/">Version 1.0.0</a></li>
     <li><a class="external-link dropdown-item" href="https://r-dcm.org/blog/2023-06-measr-0.3.1/">Version 0.3.1</a></li>
@@ -49,8 +50,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="measr-development-version">measr (development version)<a class="anchor" aria-label="anchor" href="#measr-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.0" id="measr-210">measr 2.1.0<a class="anchor" aria-label="anchor" href="#measr-210"></a></h2><p class="text-muted">CRAN release: 2026-12-07</p>
 <div class="section level3">
-<h3 id="breaking-changes-development-version">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
+<h3 id="breaking-changes-2-1-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-2-1-0"></a></h3>
 <ul><li><p><code><a href="../reference/aic-bic.html">aic()</a></code> and <code><a href="../reference/aic-bic.html">bic()</a></code> now use the log-likelihood at the posterior mode for models estimated with <code>method = "optim"</code>, calculated from the generated quantity <code>log_lik</code> (<a href="https://github.com/r-dcm/measr/issues/99" class="external-link">#99</a>). Previously, the <code>rstan</code> and <code>cmdstanr</code> backends used the optimizer’s objective value, which is the log posterior and includes the priors. AIC and BIC values for these models will differ from those calculated with earlier versions of measr. Values stored in a saved model are not updated automatically; use <code>force = TRUE</code> in <code><a href="../reference/aic-bic.html">aic()</a></code> and <code><a href="../reference/aic-bic.html">bic()</a></code>, or <code>add_criterion(overwrite = TRUE)</code>, to recalculate.</p></li>
 <li>
 <p><code><a href="../reference/reliability.html">reliability()</a></code> now returns correct <code>map_reliability</code> statistics (<a href="https://github.com/r-dcm/measr/issues/95" class="external-link">#95</a>). These values will differ from previous versions. Reliability information stored in a saved model is not updated automatically; use <code>add_reliability(overwrite = TRUE)</code> to recalculate.</p>
@@ -61,7 +65,7 @@
 </ul></li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<h3 id="new-features-2-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-2-1-0"></a></h3>
 <ul><li><p><code><a href="../reference/dcm_estimate.html">dcm_estimate()</a></code> can now estimate models with the stanli package, a <em>Stan</em> interpreter that does not require a C++ toolchain, using <code>backend = "stanli"</code> (<a href="https://github.com/r-dcm/measr/issues/92" class="external-link">#92</a>). All estimation methods are supported, and all post-estimation functions work with stanli models. Generated quantities (e.g., for <code><a href="../reference/score.html">score()</a></code> and <code><a href="../reference/loglik_array.html">loglik_array()</a></code>) are calculated with rstan, because stanli does not support standalone generated quantities. With <code>method = "optim"</code>, stanli’s estimated mode includes the Jacobian adjustment, so estimates can differ from those found with rstan or cmdstanr.</p></li>
 <li>
 <p>New <code><a href="../reference/imv.html">imv()</a></code> calculates the InterModel Vigorish (IMV; Domingue et al., 2024,</p>
@@ -74,7 +78,7 @@
 </ul></li>
 </ul></div>
 <div class="section level3">
-<h3 id="minor-improvements-and-bug-fixes-development-version">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-development-version"></a></h3>
+<h3 id="minor-improvements-and-bug-fixes-2-1-0">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-2-1-0"></a></h3>
 <ul><li><p>measr now requires S7 1.0.0 or later and dcmstan 0.1.1 or later (<a href="https://github.com/r-dcm/measr/issues/90" class="external-link">#90</a>).</p></li>
 <li><p>The help pages for S7 generics (e.g., <code><a href="../reference/reliability.html">reliability()</a></code>, <code><a href="../reference/score.html">score()</a></code>, <code><a href="../reference/fit_ppmc.html">fit_ppmc()</a></code>) now list the classes with available methods, and document method-specific arguments (<a href="https://github.com/r-dcm/measr/issues/90" class="external-link">#90</a>).</p></li>
 <li><p>Examples and tests are updated for loo 2.10.0, where <code><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo_compare()</a></code> returns a data frame with a <code>model</code> column instead of row names (<a href="https://github.com/r-dcm/measr/issues/91" class="external-link">#91</a>).</p></li>

@@ -2,6 +2,10 @@
 
 ## measr (development version)
 
+## measr 2.1.0
+
+CRAN release: 2026-12-07
+
 ### Breaking changes
 
 - [`aic()`](https://measr.r-dcm.org/dev/reference/aic-bic.md) and
