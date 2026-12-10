@@ -25,7 +25,8 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           cache-version: 4
-          extra-packages: any::covr, any::xml2, github::stan-dev/cmdstanr
+          # Temporary workaround for https://github.com/stan-dev/rstan/issues/1204
+          extra-packages: any::covr, any::xml2, github::stan-dev/cmdstanr, RcppEigen@0.3.4.0.2
           upgrade: 'TRUE'
           needs: coverage
 
