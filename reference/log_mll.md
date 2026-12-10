@@ -3,8 +3,9 @@
 Calculate the log marginal likelihood with bridge sampling (Meng & Wong,
 1996). This is a wrapper around
 [`bridgesampling::bridge_sampler()`](https://rdrr.io/pkg/bridgesampling/man/bridge_sampler.html).
-Therefore, log marginal likelihood calculation is currently only
-available for models estimated with `{rstan}` using MCMC.
+Log marginal likelihoods are available for models estimated with any
+backend (i.e., `{rstan}`, `{cmdstanr}`, or `{stanli}`) using
+`method = "mcmc"` or `method = "variational"`.
 
 ## Usage
 
@@ -17,7 +18,7 @@ log_mll(x, ..., force = FALSE)
 - x:
 
   A [measrdcm](https://measr.r-dcm.org/reference/dcm_estimate.md) object
-  estimated with `backend = "optim"`.
+  estimated with `method = "mcmc"` or `method = "variational"`.
 
 - ...:
 
@@ -32,6 +33,36 @@ log_mll(x, ..., force = FALSE)
 ## Value
 
 The estimate of the log marginal likelihood.
+
+## Details
+
+The bridge sampler evaluates the log density of the model using
+`{rstan}`. If a compiled `{rstan}` model is not available (i.e., the
+model was estimated with `backend = "cmdstanr"` or
+`backend = "stanli"`), the model is compiled when `log_mll()` is called.
+A model estimated with `{rstan}` in a previous *R* session is restored
+from the saved model object.
+
+Bridge sampling assumes that the draws come from the posterior
+distribution. The draws from `method = "variational"` are from an
+approximation to the posterior, which can result in substantially biased
+log marginal likelihoods, particularly for models with many parameters.
+We recommend `method = "mcmc"` for calculating Bayes factors. For the
+same reason, log marginal likelihoods are not available for models
+estimated with `method = "pathfinder"`.
+
+In addition, *Stan* writes draws to file with limited precision, which
+can result in draws that are not valid parameter values (e.g.,
+probabilities that do not sum to exactly 1). Structural parameters are
+re-normalized to account for this rounding, and any draws that are still
+invalid are excluded with a warning.
+
+## Methods
+
+`log_mll()` is an S7 generic with methods available for the following
+classes:
+
+- [`measr::measrdcm`](https://measr.r-dcm.org/reference/measrdcm.md)
 
 ## References
 
@@ -61,8 +92,8 @@ model <- dcm_estimate(
 #> Chain 1: 
 #> Chain 1: 
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000166 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.66 seconds.
+#> Chain 1: Gradient evaluation took 9.5e-05 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 0.95 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -107,5 +138,5 @@ model <- dcm_estimate(
 #> Warning: Pareto k diagnostic value is 1.09. Resampling is disabled. Decreasing tol_rel_obj may help if variational algorithm has terminated prematurely. Otherwise consider using sampling instead.
 
 log_mll(model)
-#> [1] -349.4953
+#> [1] -349.525
 ```

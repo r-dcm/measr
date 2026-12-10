@@ -18,7 +18,7 @@ bic(x, ..., force = FALSE)
 - x:
 
   A [measrdcm](https://measr.r-dcm.org/reference/dcm_estimate.md) object
-  estimated with `backend = "optim"`.
+  estimated with `method = "optim"`.
 
 - ...:
 
@@ -33,6 +33,19 @@ bic(x, ..., force = FALSE)
 ## Value
 
 The numeric value of the information criterion.
+
+## Methods
+
+`aic()` and `bic()` are S7 generics with methods available for the
+following classes:
+
+`aic()`:
+
+- [`measr::measrdcm`](https://measr.r-dcm.org/reference/measrdcm.md)
+
+`bic()`:
+
+- [`measr::measrdcm`](https://measr.r-dcm.org/reference/measrdcm.md)
 
 ## References
 
@@ -61,8 +74,8 @@ model <- dcm_estimate(
 )
 
 aic(model)
-#> [1] 707.0866
+#> [1] 684.7961
 
 bic(model)
-#> [1] 733.689
+#> [1] 711.3986
 ```

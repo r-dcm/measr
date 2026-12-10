@@ -77,6 +77,8 @@ Assess the relative fit of two competing models.
   marginal likelihood calculation
 - [`bayes_factor()`](https://measr.r-dcm.org/reference/bayes_factor.md)
   : Bayes factor for model comparisons
+- [`imv()`](https://measr.r-dcm.org/reference/imv.md) : InterModel
+  Vigorish for model comparisons
 
 ### Add evaluations to model objects
 

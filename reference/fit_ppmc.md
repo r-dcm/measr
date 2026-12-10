@@ -18,6 +18,17 @@ fit_ppmc(
   return_draws = 0,
   force = FALSE
 )
+
+## S7 method for class <measr::measrdcm>
+fit_ppmc(
+  x,
+  model_fit = NULL,
+  item_fit = NULL,
+  ndraws = NULL,
+  probs = c(0.025, 0.975),
+  return_draws = 0,
+  force = FALSE
+)
 ```
 
 ## Arguments
@@ -127,6 +138,13 @@ calculate the odds ratio for each pair of items
 (`item_fit = "odds_ratio"`) as described by Park et al. (2015) and
 Sinharay et al. (2006).
 
+## Methods
+
+`fit_ppmc()` is an S7 generic with methods available for the following
+classes:
+
+- [`measr::measrdcm`](https://measr.r-dcm.org/reference/measrdcm.md)
+
 ## References
 
 Park, J. Y., Johnson, M. S., Lee, Y-S. (2015). Posterior predictive
@@ -181,6 +199,6 @@ fit_ppmc(mdm_dina, model_fit = "raw_score")
 #> # A tibble: 1 × 5
 #>   obs_chisq ppmc_mean `2.5%` `97.5%`   ppp
 #>       <dbl>     <dbl>  <dbl>   <dbl> <dbl>
-#> 1      6.04      6.10  0.797    17.3 0.408
+#> 1      5.92      6.13  0.704    18.4   0.4
 #> 
 ```

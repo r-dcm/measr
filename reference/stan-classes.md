@@ -1,4 +1,4 @@
-# S7 classes for estimation specifications
+# Estimation back-ends and methods
 
 The constructors for Stan back-ends and methods are exported to support
 extensions to measr, for example converting other models to `measrfit`
@@ -13,6 +13,8 @@ rstan()
 
 cmdstanr()
 
+stanli()
+
 mcmc()
 
 optim()
@@ -26,21 +28,24 @@ gqs()
 
 ## Value
 
-An [S7
-object](https://rconsortium.github.io/S7/reference/S7_object.html) with
-the corresponding class.
+An S7 object of the corresponding class (e.g., `rstan()` returns an
+`rstan` S7 object).
 
 ## Details
 
 ### Back-end classes
 
-There are two classes for estimation backends, which define the package
-that should be used, or was used, to estimate a model. Both classes
-inherit from `measr::stanbackend`.
+There are three classes for estimation backends, which define the
+package that should be used, or was used, to estimate a model. All
+classes inherit from `measr::stanbackend`.
 
 - The `rstan()` class indicates use of the `{rstan}` package.
 
 - `cmdstanr()` indicates use of the `{cmdstanr}` package.
+
+- `stanli()` indicates use of the `{stanli}` package, a *Stan*
+  interpreter that does not require a C++ toolchain
+  (<https://github.com/seantalts/stanli>).
 
 ### Method classes
 
@@ -53,7 +58,9 @@ used, for a model. All method classes inherit from `measr::stanmethod`.
   [`$sample()`](https://mc-stan.org/cmdstanr/reference/model-method-sample.html)
   method of the
   [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
-  class when using `{cmdstanr}`.
+  class when using `{cmdstanr}`, or
+  [`stanli::sample_model()`](https://rdrr.io/pkg/stanli/man/sample_model.html)
+  when using `{stanli}`.
 
 - The `variational()` class indicated the use of Stan's variational
   algorithm for approximate posterior sampling via
@@ -62,14 +69,19 @@ used, for a model. All method classes inherit from `measr::stanmethod`.
   [`$variational()`](https://mc-stan.org/cmdstanr/reference/model-method-variational.html)
   method of the
   [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
-  class when using `{cmdstanr}`.
+  class when using `{cmdstanr}`, or
+  [`stanli::variational_model()`](https://rdrr.io/pkg/stanli/man/variational_model.html)
+  when using `{stanli}`.
 
 - The `pathfinder()` class indicates the use of pathfinder variational
   inference algorithm via the
   [`$pathfinder()`](https://mc-stan.org/cmdstanr/reference/model-method-pathfinder.html)
   method of the
-  [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html).
-  This method is only available when using `{cmdstanr}`.
+  [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
+  when using `{cmdstanr}`, or
+  [`stanli::pathfinder_model()`](https://rdrr.io/pkg/stanli/man/pathfinder_model.html)
+  when using `{stanli}`. This method is not available when using
+  `{rstan}`.
 
 - The `optim()` class indicates the use maximum-likelihood via
   [`rstan::optimizing()`](https://mc-stan.org/rstan/reference/stanmodel-method-optimizing.html)
@@ -77,7 +89,12 @@ used, for a model. All method classes inherit from `measr::stanmethod`.
   [`$optimize()`](https://mc-stan.org/cmdstanr/reference/model-method-optimize.html)
   method of the
   [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
-  class when using `{cmdstanr}`.
+  class when using `{cmdstanr}`, or
+  [`stanli::optimize_model()`](https://rdrr.io/pkg/stanli/man/optimize_model.html)
+  when using `{stanli}`. Note that
+  [`stanli::optimize_model()`](https://rdrr.io/pkg/stanli/man/optimize_model.html)
+  always includes the Jacobian adjustment, so the estimated mode can
+  differ from the mode found by `{rstan}` or `{cmdstanr}`.
 
 - Finally, there is a `gqs()` class for use when a model has previously
   been estimated and were are interested in calculating generated
@@ -90,7 +107,10 @@ used, for a model. All method classes inherit from `measr::stanmethod`.
   [`$generate_quantities()`](https://mc-stan.org/cmdstanr/reference/model-method-generate-quantities.html)
   method of the
   [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
-  class when using `{cmdstanr}`.
+  class when using `{cmdstanr}`. `{stanli}` does not support generated
+  quantities for an existing set of draws, so models estimated with
+  `{stanli}` use
+  [`rstan::gqs()`](https://mc-stan.org/rstan/reference/stanmodel-method-gqs.html).
 
 ## Examples
 

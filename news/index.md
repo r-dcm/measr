@@ -1,11 +1,220 @@
 # Changelog
 
+## measr 2.1.0
+
+CRAN release: 2026-12-07
+
+### Breaking changes
+
+- [`aic()`](https://measr.r-dcm.org/reference/aic-bic.md) and
+  [`bic()`](https://measr.r-dcm.org/reference/aic-bic.md) now use the
+  log-likelihood at the posterior mode for models estimated with
+  `method = "optim"`, calculated from the generated quantity `log_lik`
+  ([\#99](https://github.com/r-dcm/measr/issues/99)). Previously, the
+  `rstan` and `cmdstanr` backends used the optimizer’s objective value,
+  which is the log posterior and includes the priors. AIC and BIC values
+  for these models will differ from those calculated with earlier
+  versions of measr. Values stored in a saved model are not updated
+  automatically; use `force = TRUE` in
+  [`aic()`](https://measr.r-dcm.org/reference/aic-bic.md) and
+  [`bic()`](https://measr.r-dcm.org/reference/aic-bic.md), or
+  `add_criterion(overwrite = TRUE)`, to recalculate.
+
+- [`reliability()`](https://measr.r-dcm.org/reference/reliability.md)
+  now returns correct `map_reliability` statistics
+  ([\#95](https://github.com/r-dcm/measr/issues/95)). These values will
+  differ from previous versions. Reliability information stored in a
+  saved model is not updated automatically; use
+  `add_reliability(overwrite = TRUE)` to recalculate.
+
+  - `kappa_a` and `kappa_c` are now calculated as defined by Johnson &
+    Sinharay (2018, Eq. 30). Note that the kappa values reported for the
+    ECPE data in that article do not follow Eq. 30, and will not match
+    the values from measr.
+
+  - `tetra_a` is now the squared tetrachoric correlation, following
+    Johnson & Sinharay (2018).
+
+  - `pc_prime` now uses the attribute prevalence, and no longer depends
+    on the `threshold`.
+
+  - Accuracy and consistency statistics are now correct when `threshold`
+    is a named vector in a different order than the attributes in the
+    Q-matrix.
+
+### New features
+
+- [`dcm_estimate()`](https://measr.r-dcm.org/reference/dcm_estimate.md)
+  can now estimate models with the stanli package, a *Stan* interpreter
+  that does not require a C++ toolchain, using `backend = "stanli"`
+  ([\#92](https://github.com/r-dcm/measr/issues/92)). All estimation
+  methods are supported, and all post-estimation functions work with
+  stanli models. Generated quantities (e.g., for
+  [`score()`](https://measr.r-dcm.org/reference/score.md) and
+  [`loglik_array()`](https://measr.r-dcm.org/reference/loglik_array.md))
+  are calculated with rstan, because stanli does not support standalone
+  generated quantities. With `method = "optim"`, stanli’s estimated mode
+  includes the Jacobian adjustment, so estimates can differ from those
+  found with rstan or cmdstanr.
+
+- New [`imv()`](https://measr.r-dcm.org/reference/imv.md) calculates the
+  InterModel Vigorish (IMV; Domingue et al., 2024,
+
+  2025. for comparing the predictive accuracy of models
+        ([\#79](https://github.com/r-dcm/measr/issues/79)). Models are
+        compared to each other and to item p-values using out-of-sample
+        predictions from leave-one-response-out, k-fold cross-validation
+        (stratified by respondent and item), or new respondents.
+        Predictions can be stored with
+        `add_criterion(criterion = "imv")` and are reused in later
+        comparisons.
+
+- [`measr_extract()`](https://measr.r-dcm.org/reference/measr_extract.md)
+  can now extract respondent classifications
+  ([\#95](https://github.com/r-dcm/measr/issues/95)).
+
+  - `what = "profile_classification"` returns the most likely profile
+    for each respondent.
+
+  - `what = "attribute_classification"` returns a binary classification
+    for each respondent and attribute, determined by applying a
+    `threshold` to the attribute probabilities. The `threshold` can be a
+    single value for all attributes or a separate value for each
+    attribute.
+
+### Minor improvements and bug fixes
+
+- measr now requires S7 1.0.0 or later and dcmstan 0.1.1 or later
+  ([\#90](https://github.com/r-dcm/measr/issues/90)).
+
+- The help pages for S7 generics (e.g.,
+  [`reliability()`](https://measr.r-dcm.org/reference/reliability.md),
+  [`score()`](https://measr.r-dcm.org/reference/score.md),
+  [`fit_ppmc()`](https://measr.r-dcm.org/reference/fit_ppmc.md)) now
+  list the classes with available methods, and document method-specific
+  arguments ([\#90](https://github.com/r-dcm/measr/issues/90)).
+
+- Examples and tests are updated for loo 2.10.0, where
+  [`loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)
+  returns a data frame with a `model` column instead of row names
+  ([\#91](https://github.com/r-dcm/measr/issues/91)).
+
+- [`aic()`](https://measr.r-dcm.org/reference/aic-bic.md) and
+  [`bic()`](https://measr.r-dcm.org/reference/aic-bic.md) now agree
+  across the `rstan` and `cmdstanr` backends for models estimated with
+  `method = "optim"`. The number of parameters used for the penalty no
+  longer counts `lp__` for models estimated with `backend = "cmdstanr"`
+  ([\#99](https://github.com/r-dcm/measr/issues/99)).
+
+- [`bayes_factor()`](https://measr.r-dcm.org/reference/bayes_factor.md)
+  and [`log_mll()`](https://measr.r-dcm.org/reference/log_mll.md) have
+  several improvements
+  ([\#77](https://github.com/r-dcm/measr/issues/77),
+  [\#96](https://github.com/r-dcm/measr/issues/96)).
+
+  - Log marginal likelihoods and Bayes factors are now available for
+    models estimated with `backend = "cmdstanr"`, using
+    `method = "mcmc"` or `method = "variational"`.
+
+  - [`bayes_factor()`](https://measr.r-dcm.org/reference/bayes_factor.md)
+    now estimates the log marginal likelihood once for each model, so
+    that the Bayes factor and the posterior probabilities are based on
+    the same estimates.
+
+  - [`bayes_factor()`](https://measr.r-dcm.org/reference/bayes_factor.md)
+    now returns valid posterior probabilities, instead of `NaN`, when
+    there are large differences between the models or when `prior_prob`
+    is 1.
+
+  - [`log_mll()`](https://measr.r-dcm.org/reference/log_mll.md) now
+    works with models estimated with `backend = "rstan"` that were
+    loaded from a file in a new *R* session.
+
+  - [`log_mll()`](https://measr.r-dcm.org/reference/log_mll.md) now
+    works with models estimated with `method = "variational"` and a
+    structural model with a simplex parameter (e.g.,
+    [`unconstrained()`](https://dcmstan.r-dcm.org/reference/structural-model.html)).
+    Previously, the limited precision of the draws written by *Stan*
+    caused an error.
+
+- [`dcm_estimate()`](https://measr.r-dcm.org/reference/dcm_estimate.md)
+  now recognizes saved *Stan* output files from newer versions of
+  cmdstanr, which zero-pad the chain number in file names, when using
+  the `file` argument
+  ([\#91](https://github.com/r-dcm/measr/issues/91)).
+
+- [`measr_extract()`](https://measr.r-dcm.org/reference/measr_extract.md)
+  now accepts the metrics that are always returned in `agreement` when
+  extracting `"classification_reliability"` (`"acc"` and `"consist"`) or
+  `"probability_reliability"` (`"i"` and `"bs"`). These do not change
+  the output ([\#95](https://github.com/r-dcm/measr/issues/95)).
+
+- `measr_extract(what = "classification_reliability")` gains a
+  `threshold` argument for classifying attributes, and a `force`
+  argument to calculate new reliability estimates without altering any
+  results stored in the model
+  ([\#95](https://github.com/r-dcm/measr/issues/95)).
+
+- `measr_extract(what = "probability_reliability")` now returns the
+  point biserial reliability index by default, in addition to the
+  informational reliability index
+  ([\#95](https://github.com/r-dcm/measr/issues/95)).
+
+- [`reliability()`](https://measr.r-dcm.org/reference/reliability.md)
+  now includes a `threshold` column in the `map_reliability` accuracy
+  and consistency tables, with the threshold used to classify each
+  attribute ([\#95](https://github.com/r-dcm/measr/issues/95)).
+
+- [`reliability()`](https://measr.r-dcm.org/reference/reliability.md),
+  [`add_reliability()`](https://measr.r-dcm.org/reference/model_evaluation.md),
+  and `measr_extract(what = "classification_reliability")` now warn when
+  the stored reliability information was calculated with a different
+  `threshold` than the one requested (including the default of 0.5)
+  ([\#95](https://github.com/r-dcm/measr/issues/95)). The stored results
+  are still used, unless recalculation is requested with `force = TRUE`
+  (or `overwrite = TRUE` for
+  [`add_reliability()`](https://measr.r-dcm.org/reference/model_evaluation.md)).
+  No warning is issued for reliability information stored by previous
+  versions of measr, which did not record the `threshold`.
+
+- [`score()`](https://measr.r-dcm.org/reference/score.md) now calculates
+  new respondent estimates when `newdata` is provided, instead of
+  returning the estimates stored in the model
+  ([@chenyangsu](https://github.com/chenyangsu),
+  [\#97](https://github.com/r-dcm/measr/issues/97)).
+
+- [`score()`](https://measr.r-dcm.org/reference/score.md) now labels
+  respondents in `newdata` with their own identifiers. Previously, they
+  were labeled with identifiers from the data used to estimate the model
+  ([\#94](https://github.com/r-dcm/measr/issues/94)).
+
+- [`score()`](https://measr.r-dcm.org/reference/score.md) now works when
+  `newdata` contains a single respondent
+  ([\#94](https://github.com/r-dcm/measr/issues/94)).
+
+- [`score()`](https://measr.r-dcm.org/reference/score.md) and
+  [`add_respondent_estimates()`](https://measr.r-dcm.org/reference/model_evaluation.md)
+  now warn when stored respondent estimates were calculated with
+  different `probs` than the ones requested
+  ([\#97](https://github.com/r-dcm/measr/issues/97)).
+
+- measr has fewer dependencies. dtplyr, fs, glue, imv, matrixStats, and
+  psych are no longer imported, and bridgesampling is now suggested.
+  bridgesampling is only needed for
+  [`log_mll()`](https://measr.r-dcm.org/reference/log_mll.md),
+  [`bayes_factor()`](https://measr.r-dcm.org/reference/bayes_factor.md),
+  and `add_criterion(criterion = "log_mll")`, and you will be prompted
+  to install it if it is missing.
+
+- [`fit_ppmc()`](https://measr.r-dcm.org/reference/fit_ppmc.md) is
+  faster when calculating conditional probabilities
+  (`item_fit = "conditional_prob"`).
+
 ## measr 2.0.1
 
 CRAN release: 2026-03-27
 
-- Fix edge case that prevented that prevented the use of data with
-  missing responses.
+- Fix edge case that prevented the use of data with missing responses.
 
 - [`add_fit()`](https://measr.r-dcm.org/reference/model_evaluation.md)
   now automatically saves posterior draws when `method = "ppmc"`.
@@ -39,6 +248,7 @@ CRAN release: 2026-01-14
   [`dcm_estimate()`](https://measr.r-dcm.org/reference/dcm_estimate.md).
 
   ``` r
+
   # old
   my_model <- measr_dcm(
     data = ecpe_data,

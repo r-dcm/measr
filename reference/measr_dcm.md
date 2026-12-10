@@ -101,13 +101,13 @@ measr_dcm(
 - backend:
 
   Character string naming the package to use as the backend for fitting
-  the Stan model. Options are `"rstan"` (the default) or `"cmdstanr"`.
-  Can be set globally for the current `R` session via the
+  the Stan model. Options are `"rstan"` (the default), `"cmdstanr"`, or
+  `"stanli"`. Can be set globally for the current `R` session via the
   "measr.backend" option (see
   [`options()`](https://rdrr.io/r/base/options.html)). Details on the
-  rstan and cmdstanr packages are available at
-  <https://mc-stan.org/rstan/> and <https://mc-stan.org/cmdstanr/>,
-  respectively.
+  rstan, cmdstanr, and stanli packages are available at
+  <https://mc-stan.org/rstan/>, <https://mc-stan.org/cmdstanr/>, and
+  <https://github.com/seantalts/stanli>, respectively.
 
 - file:
 
@@ -150,6 +150,11 @@ measr_dcm(
     methods of the
     [CmdStanModel](https://mc-stan.org/cmdstanr/reference/CmdStanModel.html)
     class.
+
+  - For `backend = "stanli"`, arguments are passed to
+    [`stanli::sample_model()`](https://rdrr.io/pkg/stanli/man/sample_model.html)
+    or
+    [`stanli::optimize_model()`](https://rdrr.io/pkg/stanli/man/optimize_model.html).
 
 ## Value
 
