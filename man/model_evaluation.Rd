@@ -18,7 +18,8 @@ add_criterion(
   cv = c("loro", "kfold"),
   folds = 5,
   seed = NULL,
-  refit_args = list()
+  refit_args = list(),
+  progress = TRUE
 )
 
 add_reliability(x, overwrite = FALSE, save = TRUE, ...)
@@ -101,6 +102,9 @@ Otherwise a random seed is used.}
 \code{list(iter = 1000, chains = 2)}). Models are refit with the same
 specification, method, and backend as the original model, using the
 defaults of \code{\link[=dcm_estimate]{dcm_estimate()}} for any arguments not specified.}
+
+\item{progress}{Should a progress bar be displayed when models are refit for
+\code{cv = "kfold"}? Default is \code{TRUE}.}
 
 \item{method}{A vector of model fit methods to evaluate and add to the model
 object.}

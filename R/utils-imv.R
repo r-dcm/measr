@@ -123,6 +123,7 @@ imv_predictions <- function(
   missing = NA,
   identifier = NULL,
   ndraws = NULL,
+  progress = TRUE,
   ...
 ) {
   num_items <- nrow(model@model_spec@qmatrix)
@@ -172,6 +173,7 @@ imv_predictions <- function(
       fold,
       ndraws = ndraws,
       seed = seed,
+      progress = progress,
       ...
     )
   }
@@ -186,17 +188,26 @@ imv_predictions <- function(
 
 # Refit the model to the training data for each fold, and predict the held out
 # responses.
-imv_kfold_predictions <- function(model, fold, ndraws, seed, ...) {
+imv_kfold_predictions <- function(
+  model,
+  fold,
+  ndraws,
+  seed,
+  progress = TRUE,
+  ...
+) {
   clean_data <- model@data$clean_data
   num_items <- nrow(model@model_spec@qmatrix)
   resp_identifier <- model@data$respondent_identifier
   all_folds <- sort(unique(stats::na.omit(fold)))
 
   fold_preds <- vector(mode = "list", length = length(all_folds))
-  cli::cli_progress_bar(
-    "Refitting model for k-fold cross-validation",
-    total = length(all_folds)
-  )
+  if (progress) {
+    cli::cli_progress_bar(
+      "Refitting model for k-fold cross-validation",
+      total = length(all_folds)
+    )
+  }
   for (i in seq_along(all_folds)) {
     f <- all_folds[i]
     train_rows <- is.na(fold) | fold != f
@@ -230,9 +241,13 @@ imv_kfold_predictions <- function(model, fold, ndraws, seed, ...) {
         num_items = num_items
       )
     )
-    cli::cli_progress_update()
+    if (progress) {
+      cli::cli_progress_update()
+    }
   }
-  cli::cli_progress_done()
+  if (progress) {
+    cli::cli_progress_done()
+  }
 
   fold_preds <- dplyr::bind_rows(fold_preds) |>
     dplyr::arrange(.data$.row)
@@ -384,7 +399,8 @@ check_refit_args <- function(refit_args, call = rlang::caller_env()) {
     "backend",
     "file",
     "file_refit",
-    "seed"
+    "seed",
+    "progress"
   )
   bad_args <- intersect(names(refit_args), reserved)
   if (length(bad_args)) {
@@ -394,7 +410,10 @@ check_refit_args <- function(refit_args, call = rlang::caller_env()) {
         "i" = paste(
           "Models are refit with the specification, data, method, and",
           "backend of the original model, using {.arg seed} for the refits."
-        )
+        ),
+        "i" = if ("progress" %in% bad_args) {
+          "Use the {.arg progress} argument to control the progress bar."
+        }
       ),
       call = call
     )

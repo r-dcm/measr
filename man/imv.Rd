@@ -17,7 +17,8 @@ imv(
   model_names = NULL,
   ndraws = NULL,
   refit_args = list(),
-  force = FALSE
+  force = FALSE,
+  progress = TRUE
 )
 }
 \arguments{
@@ -74,6 +75,9 @@ defaults of \code{\link[=dcm_estimate]{dcm_estimate()}} for any arguments not sp
 \item{force}{If out-of-sample predictions have already been added to the
 model objects with \code{\link[=add_criterion]{add_criterion()}}, should they be recalculated. Default
 is \code{FALSE}.}
+
+\item{progress}{Should a progress bar be displayed when models are refit for
+\code{cv = "kfold"}? Default is \code{TRUE}.}
 }
 \value{
 A \link[tibble:tibble-package]{tibble} with one row per model comparison

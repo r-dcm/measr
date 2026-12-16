@@ -55,6 +55,8 @@
 #' @param force If out-of-sample predictions have already been added to the
 #'   model objects with [add_criterion()], should they be recalculated. Default
 #'   is `FALSE`.
+#' @param progress Should a progress bar be displayed when models are refit for
+#'   `cv = "kfold"`? Default is `TRUE`.
 #'
 #' @details
 #' For each model, the IMV uses predicted probabilities of a correct response
@@ -178,7 +180,8 @@ imv <- S7::new_generic(
     model_names = NULL,
     ndraws = NULL,
     refit_args = list(),
-    force = FALSE
+    force = FALSE,
+    progress = TRUE
   ) {
     S7::S7_dispatch()
   }
@@ -197,7 +200,8 @@ S7::method(imv, measrdcm) <- function(
   model_names = NULL,
   ndraws = NULL,
   refit_args = list(),
-  force = FALSE
+  force = FALSE,
+  progress = TRUE
 ) {
   # errors are reported for the `imv()` call, rather than the method
   call <- rlang::caller_env()
@@ -259,6 +263,7 @@ S7::method(imv, measrdcm) <- function(
   check_number_whole(ndraws, min = 1, allow_null = TRUE, call = call)
   check_refit_args(refit_args, call = call)
   check_bool(force, call = call)
+  check_bool(progress, call = call)
 
   # get predictions ------------------------------------------------------------
   if (cv == "kfold" && is.null(seed)) {
@@ -287,7 +292,8 @@ S7::method(imv, measrdcm) <- function(
           newdata = newdata,
           missing = missing,
           identifier = identifier,
-          ndraws = ndraws
+          ndraws = ndraws,
+          progress = progress
         ),
         refit_args
       )

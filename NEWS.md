@@ -1,5 +1,9 @@
 # measr (development version)
 
+* `imv()` and `add_criterion()` gain a `progress` argument. Use
+  `progress = FALSE` to suppress the progress bar that is displayed when models
+  are refit for `cv = "kfold"`.
+
 # measr 2.1.0
 
 ## Breaking changes
