@@ -24,7 +24,8 @@ imv(
   model_names = NULL,
   ndraws = NULL,
   refit_args = list(),
-  force = FALSE
+  force = FALSE,
+  progress = TRUE
 )
 ```
 
@@ -117,6 +118,11 @@ imv(
   objects with
   [`add_criterion()`](https://measr.r-dcm.org/dev/reference/model_evaluation.md),
   should they be recalculated. Default is `FALSE`.
+
+- progress:
+
+  Should a progress bar be displayed when models are refit for
+  `cv = "kfold"`? Default is `TRUE`.
 
 ## Value
 

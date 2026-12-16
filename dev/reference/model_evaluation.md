@@ -19,7 +19,8 @@ add_criterion(
   cv = c("loro", "kfold"),
   folds = 5,
   seed = NULL,
-  refit_args = list()
+  refit_args = list(),
+  progress = TRUE
 )
 
 add_reliability(x, overwrite = FALSE, save = TRUE, ...)
@@ -134,6 +135,11 @@ add_respondent_estimates(
   defaults of
   [`dcm_estimate()`](https://measr.r-dcm.org/dev/reference/dcm_estimate.md)
   for any arguments not specified.
+
+- progress:
+
+  Should a progress bar be displayed when models are refit for
+  `cv = "kfold"`? Default is `TRUE`.
 
 - method:
 

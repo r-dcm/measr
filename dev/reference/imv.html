@@ -86,7 +86,8 @@ accurate coin.</p>
 <span>  model_names <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ndraws <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  refit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  force <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  force <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -172,6 +173,11 @@ defaults of <code><a href="dcm_estimate.html">dcm_estimate()</a></code> for any 
 <dd><p>If out-of-sample predictions have already been added to the
 model objects with <code><a href="model_evaluation.html">add_criterion()</a></code>, should they be recalculated. Default
 is <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Should a progress bar be displayed when models are refit for
+<code>cv = "kfold"</code>? Default is <code>TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

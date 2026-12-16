@@ -2,6 +2,12 @@
 
 ## measr (development version)
 
+- [`imv()`](https://measr.r-dcm.org/dev/reference/imv.md) and
+  [`add_criterion()`](https://measr.r-dcm.org/dev/reference/model_evaluation.md)
+  gain a `progress` argument. Use `progress = FALSE` to suppress the
+  progress bar that is displayed when models are refit for
+  `cv = "kfold"`.
+
 ## measr 2.1.0
 
 CRAN release: 2026-12-07

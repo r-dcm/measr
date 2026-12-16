@@ -77,7 +77,8 @@ repeated. See Details for specifics.</p>
 <span>  cv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"loro"</span>, <span class="st">"kfold"</span><span class="op">)</span>,</span>
 <span>  folds <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  refit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  refit_args <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  progress <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">add_reliability</span><span class="op">(</span><span class="va">x</span>, overwrite <span class="op">=</span> <span class="cn">FALSE</span>, save <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
@@ -185,6 +186,11 @@ Otherwise a random seed is used.</p></dd>
 <code>list(iter = 1000, chains = 2)</code>). Models are refit with the same
 specification, method, and backend as the original model, using the
 defaults of <code><a href="dcm_estimate.html">dcm_estimate()</a></code> for any arguments not specified.</p></dd>
+
+
+<dt id="arg-progress">progress<a class="anchor" aria-label="anchor" href="#arg-progress"></a></dt>
+<dd><p>Should a progress bar be displayed when models are refit for
+<code>cv = "kfold"</code>? Default is <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
