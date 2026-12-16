@@ -8,6 +8,10 @@
   progress bar that is displayed when models are refit for
   `cv = "kfold"`.
 
+- Fixed a compilation error when installing measr from source with
+  RcppEigen 0.5.0.1-1 and AVX instructions enabled (e.g., on Ubuntu
+  26.04).
+
 ## measr 2.1.0
 
 CRAN release: 2026-12-07
