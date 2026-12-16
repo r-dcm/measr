@@ -60,4 +60,21 @@
       Error in `add_criterion()`:
       ! `refit_args` must not include `file`.
       i Models are refit with the specification, data, method, and backend of the original model, using `seed` for the refits.
+    Code
+      imv(rstn_dina, cv = "kfold", refit_args = list(progress = FALSE))
+    Condition
+      Error in `imv()`:
+      ! `refit_args` must not include `progress`.
+      i Models are refit with the specification, data, method, and backend of the original model, using `seed` for the refits.
+      i Use the `progress` argument to control the progress bar.
+    Code
+      imv(rstn_dina, progress = "no")
+    Condition
+      Error in `imv()`:
+      ! `progress` must be `TRUE` or `FALSE`, not the string "no".
+    Code
+      add_criterion(rstn_dina, "imv", progress = NA)
+    Condition
+      Error in `add_criterion()`:
+      ! `progress` must be `TRUE` or `FALSE`, not `NA`.
 

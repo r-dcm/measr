@@ -188,16 +188,18 @@ test_that("parameter extracts work", {
 })
 
 test_that("every extract works on a fully evaluated model", {
-  full_model <- stli_mdm_lcdm |>
-    add_respondent_estimates() |>
-    add_fit(
-      method = c("m2", "ppmc"),
-      model_fit = "raw_score",
-      item_fit = c("conditional_prob", "odds_ratio", "pvalue"),
-      return_draws = 50
-    ) |>
-    add_criterion(c("loo", "waic")) |>
-    add_reliability()
+  suppressWarnings(
+    full_model <- stli_mdm_lcdm |>
+      add_respondent_estimates() |>
+      add_fit(
+        method = c("m2", "ppmc"),
+        model_fit = "raw_score",
+        item_fit = c("conditional_prob", "odds_ratio", "pvalue"),
+        return_draws = 50
+      ) |>
+      add_criterion(c("loo", "waic")) |>
+      add_reliability()
+  )
 
   all_extracts <- c(
     "prior",
@@ -245,12 +247,16 @@ test_that("loglik is calculated correctly", {
 })
 
 test_that("loo and waic work", {
-  expect_s3_class(loo(stli_mdm_lcdm), "psis_loo")
-  expect_s3_class(waic(stli_mdm_lcdm), "waic")
-  expect_s3_class(loo(stli_mdm_dina), "psis_loo")
+  suppressWarnings({
+    expect_s3_class(loo(stli_mdm_lcdm), "psis_loo")
+    expect_s3_class(waic(stli_mdm_lcdm), "waic")
+    expect_s3_class(loo(stli_mdm_dina), "psis_loo")
+  })
 
   expect_loo_compare(
-    loo_compare(stli_mdm_lcdm, stli_mdm_dina, criterion = "loo"),
+    suppressWarnings(
+      loo_compare(stli_mdm_lcdm, stli_mdm_dina, criterion = "loo")
+    ),
     c("stli_mdm_lcdm", "stli_mdm_dina"),
     "loo"
   )

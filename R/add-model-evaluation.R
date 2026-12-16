@@ -166,7 +166,8 @@ add_criterion <- function(
   cv = c("loro", "kfold"),
   folds = 5,
   seed = NULL,
-  refit_args = list()
+  refit_args = list(),
+  progress = TRUE
 ) {
   S7::check_is_S7(x, measrfit)
   criterion <- rlang::arg_match(
@@ -180,6 +181,7 @@ add_criterion <- function(
   check_number_whole(folds, min = 2)
   check_number_whole(seed, allow_null = TRUE)
   check_refit_args(refit_args)
+  check_bool(progress)
 
   # determine which criteria to estimate ---------------------------------------
   new_criteria <- setdiff(criterion, names(x@criteria))
@@ -209,7 +211,13 @@ add_criterion <- function(
     imv_preds <- do.call(
       imv_predictions,
       c(
-        list(model = x, cv = cv, folds = folds, seed = seed),
+        list(
+          model = x,
+          cv = cv,
+          folds = folds,
+          seed = seed,
+          progress = progress
+        ),
         refit_args
       )
     )

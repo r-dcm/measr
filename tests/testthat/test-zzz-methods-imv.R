@@ -216,6 +216,7 @@ test_that("k-fold predictions refit the model to each fold", {
     cv = "kfold",
     folds = 2,
     seed = 1,
+    progress = FALSE,
     precompiled = stanmodels$test_dina,
     file = "should-not-be-used"
   )
@@ -314,13 +315,59 @@ test_that("imv works with k-fold cross-validation", {
     folds = 2,
     seed = 1,
     model_names = c("dina", "dino"),
-    refit_args = list(precompiled = stanmodels$test_dina)
+    refit_args = list(precompiled = stanmodels$test_dina),
+    progress = FALSE
   )
   expect_named(res, c("baseline", "enhanced", "imv", "imv_sd"))
   expect_equal(res$baseline, c("item", "item", "dina"))
   expect_gt(res$imv[1], 0)
   expect_lt(res$imv[3], 0)
   expect_true(all(res$imv_sd >= 0))
+})
+
+test_that("k-fold progress bar can be suppressed", {
+  skip_on_cran()
+
+  # count progress bars without printing them to the test output
+  bars <- 0
+  local_mocked_bindings(
+    cli_progress_bar = function(...) bars <<- bars + 1,
+    cli_progress_update = function(...) NULL,
+    cli_progress_done = function(...) NULL,
+    .package = "cli"
+  )
+  kfold_imv <- function(...) {
+    imv(
+      rstn_dina,
+      cv = "kfold",
+      folds = 2,
+      seed = 1,
+      refit_args = list(precompiled = stanmodels$test_dina),
+      ...
+    )
+  }
+  kfold_criterion <- function(...) {
+    add_criterion(
+      rstn_dina,
+      criterion = "imv",
+      cv = "kfold",
+      folds = 2,
+      seed = 1,
+      refit_args = list(precompiled = stanmodels$test_dina),
+      ...
+    )
+  }
+
+  # progress bars are suppressed without changing the results
+  quiet_imv <- kfold_imv(progress = FALSE)
+  quiet_criterion <- kfold_criterion(progress = FALSE)
+  expect_equal(bars, 0)
+
+  # progress bars are displayed by default
+  expect_equal(kfold_imv(), quiet_imv)
+  expect_equal(bars, 1)
+  expect_equal(kfold_criterion()@criteria$imv, quiet_criterion@criteria$imv)
+  expect_equal(bars, 2)
 })
 
 test_that("imv works with new data", {
@@ -347,6 +394,9 @@ test_that("imv errors are informative", {
     imv(rstn_dina, cv = "kfold", refit_args = list(1))
     imv(rstn_dina, cv = "kfold", refit_args = list(seed = 1, data = dina_data))
     add_criterion(rstn_dina, "imv", cv = "kfold", refit_args = list(file = "f"))
+    imv(rstn_dina, cv = "kfold", refit_args = list(progress = FALSE))
+    imv(rstn_dina, progress = "no")
+    add_criterion(rstn_dina, "imv", progress = NA)
   })
 })
 
@@ -403,7 +453,8 @@ test_that("stored k-fold predictions are reused with the same seed", {
     criterion = "imv",
     cv = "kfold",
     folds = 2,
-    refit_args = kfold_args
+    refit_args = kfold_args,
+    progress = FALSE
   )
   seed <- cached_dina@criteria$imv$settings$seed
   expect_equal(cached_dina@criteria$imv$settings$cv, "kfold")
@@ -426,7 +477,8 @@ test_that("stored k-fold predictions are reused with the same seed", {
     cv = "kfold",
     folds = 2,
     model_names = c("rstn_dina", "dino_on_dina"),
-    refit_args = kfold_args
+    refit_args = kfold_args,
+    progress = FALSE
   )
   expected <- imv(
     rstn_dina,
@@ -434,7 +486,8 @@ test_that("stored k-fold predictions are reused with the same seed", {
     cv = "kfold",
     folds = 2,
     seed = seed,
-    refit_args = kfold_args
+    refit_args = kfold_args,
+    progress = FALSE
   )
   expect_equal(res, expected)
 
@@ -444,7 +497,8 @@ test_that("stored k-fold predictions are reused with the same seed", {
     cv = "kfold",
     folds = 2,
     seed = seed,
-    refit_args = kfold_args
+    refit_args = kfold_args,
+    progress = FALSE
   )
   local_mocked_bindings(
     imv_predictions = function(...) stop("recomputed")

@@ -154,8 +154,7 @@ test_that("extract ecpe", {
       prior(uniform(-15, 15), type = "interaction"),
       prior(
         dirichlet(rep_vector(1, C)),
-        type = "structural",
-        coefficient = "Vc"
+        type = "structural"
       )
     )
   )
