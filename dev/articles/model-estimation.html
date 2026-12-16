@@ -206,7 +206,7 @@ we’ll use an unconstrained structural model.<a class="footnote-ref" tabindex="
 <span><span class="co">#&gt;   <span style="font-style: italic;">intercept</span> ~ normal(0, 2)</span></span>
 <span><span class="co">#&gt;   <span style="font-style: italic;">maineffect</span> ~ lognormal(0, 1)</span></span>
 <span><span class="co">#&gt;   <span style="font-style: italic;">interaction</span> ~ normal(0, 2)</span></span>
-<span><span class="co">#&gt;   `Vc` ~ dirichlet(1, 1, 1, 1)</span></span></code></pre></div>
+<span><span class="co">#&gt;   <span style="font-style: italic;">structural</span> ~ dirichlet(1, 1, 1, 1)</span></span></code></pre></div>
 <p>We can then pass this model specification to
 <code><a href="../reference/dcm_estimate.html">dcm_estimate()</a></code>, along with our data (<code>data</code>). As
 with the model specification, we can specify which column, if any,
