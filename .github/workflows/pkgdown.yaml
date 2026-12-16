@@ -33,8 +33,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          # Temporary workaround for https://github.com/stan-dev/rstan/issues/1204
-          extra-packages: any::pkgdown, any::tidyverse, local::., RcppEigen@0.3.4.0.2
+          extra-packages: any::pkgdown, any::tidyverse, local::.
           upgrade: 'TRUE'
           needs: website
 
