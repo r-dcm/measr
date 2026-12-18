@@ -1,7 +1,7 @@
 test_that("saved output files are detected with any id format", {
   dir <- normalize_dir(withr::local_tempdir())
 
-  # unpadded (cmdstanr < 0.9.0.9002) and zero-padded ids
+  # unpadded (models saved with cmdstanr < 0.9.0.9002) and zero-padded ids
   expect_true(saved_output_files(
     file.path(dir, paste0("model-", 1:2, ".csv")),
     dir,

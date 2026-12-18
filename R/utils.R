@@ -56,6 +56,27 @@ check_stanli <- function(call = rlang::caller_env()) {
   invisible(TRUE)
 }
 
+#' Check that a supported version of cmdstanr is installed
+#'
+#' cmdstanr 1.0.0 changed how models are compiled, and measr uses the new
+#' interface.
+#'
+#' @param call The execution environment to use in error messages.
+#'
+#' @return `TRUE`, invisibly, if cmdstanr is available. Otherwise an error.
+#'
+#' @noRd
+check_cmdstanr <- function(call = rlang::caller_env()) {
+  rlang::check_installed(
+    "cmdstanr",
+    version = "1.0.0",
+    reason = "to use `backend = \"cmdstanr\"`.",
+    call = call
+  )
+
+  invisible(TRUE)
+}
+
 #' Collect the models in a model comparison
 #'
 #' @param x The first model.

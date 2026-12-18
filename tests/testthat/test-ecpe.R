@@ -497,7 +497,7 @@ test_that("read/write with cmdstanr", {
   )
   expect_true(file.exists(paste0(file, ".rds")))
 
-  # cmdstanr >= 0.9.0.9002 zero-pads the chain id (e.g., `-01.csv`)
+  # cmdstanr zero-pads the chain id (e.g., `-01.csv`)
   csv_file <- cmds_ecpe_lcdm@model$output_files()
   expect_length(csv_file, 1)
   expect_true(file.exists(csv_file))
@@ -507,7 +507,7 @@ test_that("read/write with cmdstanr", {
   )
   expect_match(
     basename(csv_file),
-    paste0("^", basename(file), "-0?1\\.csv$")
+    paste0("^", basename(file), "-01\\.csv$")
   )
 
   # writing again does not move the already saved output files
