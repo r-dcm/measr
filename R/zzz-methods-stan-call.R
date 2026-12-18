@@ -19,23 +19,15 @@ S7::method(stan_model, rstan) <-
     )
   }
 
+# `cmdstan_model()` compiles the model, or reuses an up-to-date executable.
+# `write_stan_file()` names the file with a hash of the code, so the same model
+# is only compiled once.
 S7::method(stan_model, cmdstanr) <- function(backend, code, ...) {
-  compiled_model <- cmdstanr::cmdstan_model(
-    cmdstanr::write_stan_file(code),
-    compile = FALSE
+  check_cmdstanr()
+
+  eval_silent(
+    cmdstanr::cmdstan_model(cmdstanr::write_stan_file(code), quiet = TRUE)
   )
-
-  if (cmdstanr::cmdstan_version() >= "2.29.0") {
-    compiled_model$format(
-      canonicalize = list("deprecations", "braces", "parentheses"),
-      overwrite_file = TRUE,
-      quiet = TRUE,
-      backup = FALSE
-    )
-  }
-
-  compiled_model <- eval_silent(compiled_model$compile(quiet = TRUE))
-  compiled_model
 }
 
 # stanli binds the data when the model is built, so `model_args` must include

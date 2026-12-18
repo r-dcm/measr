@@ -1,5 +1,10 @@
 # measr (development version)
 
+* measr now requires cmdstanr 1.0.0 or later for `backend = "cmdstanr"`.
+  cmdstanr 1.0.0 removed the deferred compilation that earlier versions of
+  measr used, so estimating models with `backend = "cmdstanr"` failed with
+  cmdstanr 1.0.0.
+
 * `imv()` and `add_criterion()` gain a `progress` argument. Use
   `progress = FALSE` to suppress the progress bar that is displayed when models
   are refit for `cv = "kfold"`.

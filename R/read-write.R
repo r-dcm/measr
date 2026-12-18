@@ -21,9 +21,9 @@ write_measrfit <- function(model, file) {
 }
 
 # Check whether cmdstanr output files have already been saved as
-# `{file_path}/{basename}-{id}.csv`. Older versions of cmdstanr name the files
-# with unpadded ids (e.g., `-1.csv`), newer versions use zero-padded ids (e.g.,
-# `-01.csv`), so match any numeric id.
+# `{file_path}/{basename}-{id}.csv`. cmdstanr uses zero-padded ids (e.g.,
+# `-01.csv`), but models saved with versions of cmdstanr before 0.9.0.9002 use
+# unpadded ids (e.g., `-1.csv`), so match any numeric id.
 saved_output_files <- function(cur_files, file_path, file_name) {
   if (rlang::is_empty(cur_files)) {
     return(FALSE)
