@@ -2,6 +2,11 @@
 
 ## measr (development version)
 
+- measr now requires cmdstanr 1.0.0 or later for `backend = "cmdstanr"`.
+  cmdstanr 1.0.0 removed the deferred compilation that earlier versions
+  of measr used, so estimating models with `backend = "cmdstanr"` failed
+  with cmdstanr 1.0.0.
+
 - [`imv()`](https://measr.r-dcm.org/dev/reference/imv.md) and
   [`add_criterion()`](https://measr.r-dcm.org/dev/reference/model_evaluation.md)
   gain a `progress` argument. Use `progress = FALSE` to suppress the

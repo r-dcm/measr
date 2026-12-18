@@ -58,8 +58,8 @@ example(stan_model, package = "rstan", run.dontrun = TRUE)
 
 ### cmdstanr
 
-The cmdstanr package is not yet available on CRAN. The beta release can
-be installed from the *Stan* R package repository:
+The cmdstanr package is not yet available on CRAN. The latest release
+can be installed from the *Stan* R package repository:
 
 ``` r
 
@@ -69,14 +69,7 @@ install.packages(
 )
 ```
 
-Or the development version can be installed from
-[GitHub](https://github.com/stan-dev/cmdstanr):
-
-``` r
-
-# install.packages("remotes")
-remotes::install_github("stan-dev/cmdstanr")
-```
+measr requires cmdstanr version 1.0.0 or later.
 
 The cmdstanr package requires a suitable C++ toolchain. Requirements and
 instructions for ensuring your toolchain is properly set up are
@@ -92,8 +85,9 @@ library(cmdstanr)
 check_cmdstan_toolchain()
 ```
 
-Finally, cmdstanr requires that CmdStan (the shell interface to *Stan*).
-Once the toolchain is properly set up, CmdStan can be installed with:
+Finally, cmdstanr requires CmdStan (the shell interface to *Stan*),
+version 2.37.0 or later. Once the toolchain is properly set up, CmdStan
+can be installed with:
 
 ``` r
 
