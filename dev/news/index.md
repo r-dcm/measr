@@ -1,21 +1,22 @@
 # Changelog
 
-## measr (development version)
+## measr 2.1.1
 
-- measr now requires cmdstanr 1.0.0 or later for `backend = "cmdstanr"`.
-  cmdstanr 1.0.0 removed the deferred compilation that earlier versions
-  of measr used, so estimating models with `backend = "cmdstanr"` failed
-  with cmdstanr 1.0.0.
+- measr now works with cmdstanr 1.0.0, which removed the deferred
+  compilation that measr relied on. Previously, estimating models with
+  `backend = "cmdstanr"` failed with cmdstanr 1.0.0. measr now requires
+  cmdstanr 1.0.0 or later for the cmdstanr backend
+  ([\#108](https://github.com/r-dcm/measr/issues/108)).
+
+- Fixed a compilation error when installing measr from source with
+  RcppEigen 0.5.0.1-1 and AVX instructions enabled (e.g., on Ubuntu
+  26.04) ([\#107](https://github.com/r-dcm/measr/issues/107)).
 
 - [`imv()`](https://measr.r-dcm.org/dev/reference/imv.md) and
   [`add_criterion()`](https://measr.r-dcm.org/dev/reference/model_evaluation.md)
   gain a `progress` argument. Use `progress = FALSE` to suppress the
-  progress bar that is displayed when models are refit for
-  `cv = "kfold"`.
-
-- Fixed a compilation error when installing measr from source with
-  RcppEigen 0.5.0.1-1 and AVX instructions enabled (e.g., on Ubuntu
-  26.04).
+  progress bar that is displayed while models are refit for
+  `cv = "kfold"` ([\#106](https://github.com/r-dcm/measr/issues/106)).
 
 ## measr 2.1.0
 
