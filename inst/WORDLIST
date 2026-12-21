@@ -1,3 +1,4 @@
+AVX
 Akademiai
 CDI
 CDM
@@ -56,6 +57,7 @@ RStan
 Raftery
 Rahal
 Rasch
+RcppEigen
 Rhemtulla
 Rigos
 Roussos
