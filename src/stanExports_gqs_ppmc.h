@@ -34,7 +34,7 @@ static constexpr std::array<const char*, 37> locations_array__ =
   " (in 'gqs_ppmc', line 19, column 2 to column 21)",
   " (in 'gqs_ppmc', line 20, column 2 to column 23)",
   " (in 'gqs_ppmc', line 22, column 11 to column 12)",
-  " (in 'gqs_ppmc', line 22, column 4 to column 40)",
+  " (in 'gqs_ppmc', line 22, column 4 to column 63)",
   " (in 'gqs_ppmc', line 23, column 4 to column 42)",
   " (in 'gqs_ppmc', line 25, column 6 to column 35)",
   " (in 'gqs_ppmc', line 26, column 6 to column 65)",
@@ -384,7 +384,9 @@ public:
           Eigen::Matrix<double,-1,1>::Constant(C,
             std::numeric_limits<double>::quiet_NaN());
         current_statement__ = 6;
-        stan::model::assign(r_probs, stan::math::softmax(log_Vc),
+        stan::model::assign(r_probs,
+          stan::math::divide(stan::math::exp(log_Vc),
+            stan::math::exp(stan::math::log_sum_exp(log_Vc))),
           "assigning variable r_probs");
         current_statement__ = 7;
         stan::model::assign(r_class,
