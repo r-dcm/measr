@@ -20,7 +20,7 @@ generated quantities {
   array[R] int r_class;
 
   for (r in 1:R) {
-    vector[C] r_probs = softmax(log_Vc);
+    vector[C] r_probs = exp(log_Vc) / exp(log_sum_exp(log_Vc));
     r_class[r] = categorical_rng(r_probs);
     for (m in 1:num[r]) {
       int i = ii[start[r] + m - 1];
